@@ -11,11 +11,18 @@ export function dayNumber(dateStr, cfg = CONFIG) {
   return Math.round((Date.parse(dateStr) - Date.parse(cfg.epoch)) / 86400000) + 1;
 }
 
+/** Daily countries: the frozen list in data/daily-pool.json (fallback: computed from the data). */
 export function dailyPool(data, cfg = CONFIG) {
+  if (data.dailyCodes?.length) {
+    const byCode = new Map(data.countries.map((c) => [c.code, c]));
+    return data.dailyCodes
+      .map((code) => byCode.get(code))
+      .filter((c) => c && isPlayable(data.coverage, c.letters, cfg));
+  }
   return data.countries
     .filter((c) => c.letters.length >= cfg.daily.minLetters && c.letters.length <= cfg.daily.maxLetters)
     .filter((c) => c.capital && c.population && isPlayable(data.coverage, c.letters, cfg))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => a.code.localeCompare(b.code));
 }
 
 export function dailyPuzzle(data, dateStr, cfg = CONFIG) {

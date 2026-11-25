@@ -14,6 +14,12 @@ Then open http://localhost:8080 in your browser.
 
 Tip for testing: `http://localhost:8080/?date=2026-12-01` plays the daily of another day.
 
+## Run the tests
+
+```bash
+npm test
+```
+
 ## Rebuild the data
 
 Downloads the open data sources (takes about 10 minutes the first time), cleans them and
@@ -32,3 +38,4 @@ npm run data:build
 - Extra answers: add lines to `data-src/extra/<category>.txt`
 - Wrong answers to exclude: `data-src/overrides/blocklist.txt`
 - Answers per category and letter: `data/coverage.md`
+- The order of daily countries is frozen in `data/daily-pool.json` (new countries are only appended)

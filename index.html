@@ -13,6 +13,10 @@
   <main id="app">
     <!-- Home -->
     <section id="screen-home" class="screen" hidden>
+      <div class="home-tools">
+        <button class="icon-btn" id="btn-help" aria-label="How to play" title="How to play">?</button>
+        <button class="icon-btn" id="btn-stats" aria-label="Statistics" title="Statistics">📊</button>
+      </div>
       <header class="home-head">
         <h1>Country Letters</h1>
         <p class="tagline">One country. One category per letter. Beat the clock.</p>
@@ -48,17 +52,7 @@
         <button class="btn primary" id="btn-survival">Play survival</button>
       </div>
 
-      <details class="how">
-        <summary>How to play</summary>
-        <ol>
-          <li>Every letter of the country gets a category, e.g. <b>G</b> → City.</li>
-          <li>Type a word from that category that starts with the letter (<i>Glasgow</i>).</li>
-          <li>Press <kbd>Enter</kbd> to check. Correct answers jump to the next line.</li>
-          <li>Press <kbd>Enter</kbd> on an empty line to skip ahead and come back later.</li>
-          <li>Small typos in longer words are fine. Capitals count as cities.</li>
-          <li><b>Survival:</b> every correct word adds time, a complete country adds more and the next one starts right away. Bonuses shrink each level.</li>
-        </ol>
-      </details>
+      <button class="btn ghost" id="btn-help-2">How to play</button>
       <p class="footer-links"><a href="sources.html">Data sources &amp; licences</a></p>
     </section>
 
@@ -138,15 +132,91 @@
 
       <div class="card fact" id="fact-card">
         <div class="eyebrow">Did you know?</div>
-        <p id="fact-text"></p>
+        <div id="fact-text"></div>
         <dl id="fact-list" class="fact-list"></dl>
       </div>
 
       <div class="result-actions">
         <button class="btn" id="btn-again">Play again</button>
+        <button class="btn ghost" id="btn-result-stats">Statistics</button>
         <button class="btn ghost" id="btn-home">Back to menu</button>
       </div>
       <p class="muted center" id="next-daily"></p>
+    </section>
+
+    <!-- Tutorial -->
+    <section id="screen-tutorial" class="screen" hidden>
+      <div class="screen-head">
+        <button class="icon-btn" data-back aria-label="Back">←</button>
+        <h2>How to play</h2>
+        <span></span>
+      </div>
+
+      <div class="card tut">
+        <div class="tut-step">1</div>
+        <p>You get a country. Its name is written top to bottom, and <b>every letter gets a category</b>.</p>
+        <ol class="board demo">
+          <li class="row solved"><div class="letter">P</div><div class="row-main"><div class="cat"><span>City</span><span class="pts">+92</span></div><input value="Paris" readonly tabindex="-1" aria-label="Example answer"></div></li>
+          <li class="row solved"><div class="letter">E</div><div class="row-main"><div class="cat"><span>Animal</span><span class="pts">+85</span></div><input value="Elephant" readonly tabindex="-1" aria-label="Example answer"></div></li>
+          <li class="row active"><div class="letter">R</div><div class="row-main"><div class="cat"><span>River</span><span class="pts"></span></div><input value="Rhi" readonly tabindex="-1" aria-label="Example answer"></div></li>
+          <li class="row"><div class="letter">U</div><div class="row-main"><div class="cat"><span>Job</span><span class="pts"></span></div><input placeholder="U…" readonly tabindex="-1" aria-label="Example answer"></div></li>
+        </ol>
+      </div>
+
+      <div class="card tut">
+        <div class="tut-step">2</div>
+        <p>Type a word of that category starting with the letter and press <kbd>Enter</kbd>. Correct answers turn green and you jump to the next line.</p>
+        <ul>
+          <li><kbd>Enter</kbd> on an empty line skips ahead – you can come back.</li>
+          <li>Upper/lower case and accents don't matter, and small typos in longer words are fine.</li>
+          <li>Capitals count as cities. Common alternative names work too (<i>USA</i>, <i>Holland</i>).</li>
+        </ul>
+      </div>
+
+      <div class="card tut">
+        <div class="tut-step">3</div>
+        <p><b>Points:</b> longer words score more, fast answers get a speed bonus, and solving every letter gives a big bonus.</p>
+      </div>
+
+      <div class="card tut">
+        <div class="tut-step">📅</div>
+        <p><b>Daily:</b> one country per day, the same for everyone. Keep your 🔥 streak alive and share your result.</p>
+      </div>
+
+      <div class="card tut">
+        <div class="tut-step">⏱️</div>
+        <p><b>Survival:</b> you start with little time. Every correct word adds seconds, a complete country adds more – then the next country starts right away. Bonuses shrink every level.</p>
+        <ul>
+          <li>🎲 <b>Reroll</b> – a new category for the current letter</li>
+          <li>⏭️ <b>Skip</b> – skip the letter (no country bonus)</li>
+          <li>⏱️ <b>+10 s</b> – extra time</li>
+        </ul>
+      </div>
+
+      <button class="btn primary" id="btn-tutorial-done">Let's play</button>
+    </section>
+
+    <!-- Statistics -->
+    <section id="screen-stats" class="screen" hidden>
+      <div class="screen-head">
+        <button class="icon-btn" data-back aria-label="Back">←</button>
+        <h2>Statistics</h2>
+        <span></span>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Daily</div>
+        <div class="stats" id="stats-daily"></div>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Survival</div>
+        <div class="stats" id="stats-survival"></div>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Categories</div>
+        <p class="muted" id="stats-cat-info"></p>
+        <ul class="cat-bars" id="stats-categories"></ul>
+      </div>
+      <button class="btn ghost danger" id="btn-reset">Reset all statistics</button>
     </section>
 
     <div id="loading" class="loading">Loading…</div>

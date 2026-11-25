@@ -33,3 +33,52 @@ export function recordDailyPlayed(today) {
   save('streak', s);
   return s.count;
 }
+
+// ---------- statistics ----------
+const EMPTY_STATS = () => ({
+  words: 0,
+  categories: {}, // id -> { asked, solved }
+  daily: { played: 0, perfect: 0, totalScore: 0, best: 0 },
+  practice: { played: 0 },
+});
+
+export function loadStats() {
+  const s = load('stats', null) ?? EMPTY_STATS();
+  return { ...EMPTY_STATS(), ...s };
+}
+
+/** slots: [{ category, status }] of every letter that was shown to the player. */
+export function recordSlots(stats, slots) {
+  for (const s of slots) {
+    const c = (stats.categories[s.category] ??= { asked: 0, solved: 0 });
+    c.asked++;
+    if (s.status === 'solved') { c.solved++; stats.words++; }
+  }
+}
+
+export function recordRound(mode, result) {
+  const stats = loadStats();
+  recordSlots(stats, result.slots);
+  if (mode === 'daily') {
+    const d = stats.daily;
+    d.played++;
+    if (result.slots.every((s) => s.status === 'solved')) d.perfect++;
+    d.totalScore += result.score;
+    d.best = Math.max(d.best, result.score);
+  } else if (mode === 'practice') {
+    stats.practice.played++;
+  }
+  save('stats', stats);
+}
+
+export function recordSurvival(rounds) {
+  const stats = loadStats();
+  for (const slots of rounds) recordSlots(stats, slots);
+  save('stats', stats);
+}
+
+export function resetAll() {
+  try {
+    Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => localStorage.removeItem(k));
+  } catch { /* ignore */ }
+}

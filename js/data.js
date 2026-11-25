@@ -7,16 +7,17 @@ export async function loadData(base = './data/') {
     if (!r.ok) throw new Error(`Could not load ${p}`);
     return r.json();
   });
-  const [countries, coverage, ...cats] = await Promise.all([
+  const [countries, coverage, dailyCodes, ...cats] = await Promise.all([
     get('countries.json'),
     get('coverage.json'),
+    get('daily-pool.json').catch(() => null),
     ...CATEGORIES.map((c) => get(`categories/${c.id}.json`)),
   ]);
-  return prepareData(countries, coverage, cats);
+  return prepareData(countries, coverage, cats, dailyCodes);
 }
 
 /** Also used by tests (pass parsed JSON directly). */
-export function prepareData(countries, coverage, cats) {
+export function prepareData(countries, coverage, cats, dailyCodes = null) {
   const categories = {};
   for (const meta of CATEGORIES) {
     const json = cats.find((c) => c.id === meta.id);
@@ -33,5 +34,5 @@ export function prepareData(countries, coverage, cats) {
     categories[meta.id] = { ...meta, byLetter: json.byLetter, lookup };
   }
   for (const c of countries) c.letters = lettersOf(c.name);
-  return { countries, coverage, categories };
+  return { countries, coverage, categories, dailyCodes };
 }

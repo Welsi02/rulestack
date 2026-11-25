@@ -5,7 +5,9 @@ import { Clock } from './clock.js';
 import { dailyPuzzle, dailyPool, utcDateString } from './daily.js';
 import { SurvivalGame } from './survival.js';
 import { assignCategories } from './assign.js';
-import { load, save, currentStreak, recordDailyPlayed } from './storage.js';
+import { load, save, currentStreak, recordDailyPlayed, loadStats, recordRound, recordSurvival, resetAll } from './storage.js';
+import { pickFacts, keyFacts } from './facts.js';
+import { CATEGORIES } from './categories.js';
 import { shareText, survivalShareText, shareResult } from './share.js';
 
 const $ = (id) => document.getElementById(id);
@@ -405,6 +407,7 @@ function endGame() {
     try { localStorage.removeItem(`cl.daily-progress.${today}`); } catch { /* ignore */ }
     recordDailyPlayed(today);
   }
+  recordRound(mode, result);
   showDailyResult(result);
 }
 
@@ -427,8 +430,14 @@ function endSurvival() {
   const best = load('survival.best');
   const isBest = !best || result.score > best.score;
   if (isBest && result.score > 0) save('survival.best', { score: result.score, completed: result.completed, words: result.words, level: result.level, date: today });
-  const stats = load('survival.stats', { games: 0, words: 0, completed: 0 });
-  save('survival.stats', { games: stats.games + 1, words: stats.words + result.words, completed: stats.completed + result.completed });
+  const stats = load('survival.stats', { games: 0, words: 0, completed: 0, bestLevel: 0 });
+  save('survival.stats', {
+    games: stats.games + 1,
+    words: stats.words + result.words,
+    completed: stats.completed + result.completed,
+    bestLevel: Math.max(stats.bestLevel ?? 0, result.level),
+  });
+  recordSurvival(rounds.map((r) => r.slots));
   showSurvivalResult(result, isBest && result.score > 0, best);
 }
 
@@ -484,18 +493,19 @@ function showDailyResult(result) {
   }
   renderResultRows(result.slots);
 
-  if (country?.fact || country?.capital) {
+  if (country) {
     $('fact-card').hidden = false;
-    $('fact-text').textContent = country.fact ?? '';
+    const facts = pickFacts(country, data.countries);
+    const fact = $('fact-text');
+    fact.replaceChildren();
+    if (facts.length) {
+      const ul = el('ul', 'facts');
+      facts.forEach((f) => ul.append(el('li', null, f)));
+      fact.append(ul);
+    }
     const dl = $('fact-list');
     dl.replaceChildren();
-    const facts = [
-      ['Capital', country.capital],
-      ['Population', country.population ? `${(country.population / 1e6).toFixed(country.population < 1e7 ? 1 : 0)} million` : null],
-      [country.currencies?.length > 1 ? 'Currencies' : 'Currency', country.currencies?.join(', ') ?? country.currency],
-      [country.languages?.length > 1 ? 'Languages' : 'Language', country.languages?.join(', ')],
-    ];
-    for (const [k, v] of facts) if (v) dl.append(el('dt', null, k), el('dd', null, v));
+    for (const [k, v] of keyFacts(country)) dl.append(el('dt', null, k), el('dd', null, v));
   }
 
   if (isDaily) {
@@ -568,6 +578,78 @@ $('btn-share').addEventListener('click', async () => {
   else if (outcome === 'failed') toast('Could not share – copy the text below');
 });
 
+// ---------- tutorial & statistics ----------
+function showTutorial() {
+  save('tutorialSeen', true);
+  show('tutorial');
+}
+
+function statTiles(container, tiles) {
+  container.replaceChildren();
+  for (const [v, k] of tiles) {
+    const d = el('div', 'stat');
+    d.append(el('b', null, v), el('span', null, k));
+    container.append(d);
+  }
+}
+
+function showStats() {
+  const stats = loadStats();
+  const streak = load('streak', { count: 0, best: 0 });
+  const d = stats.daily;
+  statTiles($('stats-daily'), [
+    [d.played, 'played'],
+    [d.played ? `${Math.round((d.perfect / d.played) * 100)}%` : '–', 'all solved'],
+    [d.played ? Math.round(d.totalScore / d.played) : '–', 'avg score'],
+    [currentStreak(today), 'streak'],
+    [streak.best ?? 0, 'best streak'],
+    [d.best || '–', 'best score'],
+  ]);
+  const sv = load('survival.stats', { games: 0, words: 0, completed: 0, bestLevel: 0 });
+  const best = load('survival.best');
+  statTiles($('stats-survival'), [
+    [sv.games, 'games'],
+    [best?.score ?? '–', 'highscore'],
+    [sv.bestLevel || '–', 'best level'],
+    [sv.completed, 'countries'],
+    [sv.words, 'words'],
+    [sv.games ? (sv.words / sv.games).toFixed(1) : '–', 'words / game'],
+  ]);
+  const list = $('stats-categories');
+  list.replaceChildren();
+  const rows = CATEGORIES.map((c) => ({ label: c.label, ...(stats.categories[c.id] ?? { asked: 0, solved: 0 }) }))
+    .filter((r) => r.asked > 0)
+    .sort((a, b) => b.solved / b.asked - a.solved / a.asked);
+  $('stats-cat-info').textContent = rows.length
+    ? `${stats.words} words solved in total (${stats.practice.played} practice rounds included). Your best and worst categories:`
+    : 'Play a round to see how you do in each category.';
+  for (const r of rows) {
+    const pct = Math.round((r.solved / r.asked) * 100);
+    const li = el('li');
+    const bar = el('div', 'bar');
+    const fill = el('i');
+    fill.style.width = `${pct}%`;
+    bar.append(fill);
+    li.append(el('span', null, r.label), el('span', 'pct', `${r.solved}/${r.asked} · ${pct}%`), bar);
+    list.append(li);
+  }
+  show('stats');
+}
+
+$('btn-help').addEventListener('click', showTutorial);
+$('btn-help-2').addEventListener('click', showTutorial);
+$('btn-stats').addEventListener('click', showStats);
+$('btn-result-stats').addEventListener('click', showStats);
+$('btn-tutorial-done').addEventListener('click', renderHome);
+document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', renderHome));
+$('btn-reset').addEventListener('click', () => {
+  if (!confirm('Delete all statistics, streak and highscore on this device? This cannot be undone.')) return;
+  resetAll();
+  save('tutorialSeen', true);
+  showStats();
+  toast('Statistics reset');
+});
+
 // ---------- navigation ----------
 $('btn-daily').addEventListener('click', startDaily);
 $('btn-practice').addEventListener('click', startPractice);
@@ -588,7 +670,8 @@ loadData()
   .then((d) => {
     data = d;
     $('loading').hidden = true;
-    renderHome();
+    if (load('tutorialSeen')) renderHome();
+    else showTutorial();
   })
   .catch((err) => {
     $('loading').textContent = `Could not load the game data (${err.message}). Start the game with "npm start".`;

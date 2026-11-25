@@ -238,3 +238,29 @@ kbd { font: inherit; font-size: .85em; border: 1px solid var(--line); border-bot
 }
 .footer-links { text-align: center; font-size: .85rem; margin: 8px 0 0; }
 .footer-links a { color: var(--muted); }
+
+/* ---------- Phase 5: tutorial, statistics ---------- */
+#screen-home { position: relative; }
+.home-tools { display: flex; justify-content: flex-end; gap: 6px; }
+#screen-home .home-head { padding-top: 0; }
+.home-tools .icon-btn { font-size: 1.1rem; font-weight: 700; color: var(--text); background: var(--surface); border: 1px solid var(--line); }
+.screen-head { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; }
+.screen-head h2 { margin: 0; text-align: center; font-size: 1.2rem; }
+.tut { position: relative; padding-left: 56px; }
+.tut p { margin: 0; }
+.tut ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: .93rem; display: flex; flex-direction: column; gap: 4px; }
+.tut-step {
+  position: absolute; left: 14px; top: 14px; width: 30px; height: 30px; border-radius: 99px;
+  background: var(--accent); color: var(--accent-text); display: grid; place-items: center; font-weight: 800; font-size: .9rem;
+}
+.board.demo { margin-left: -42px; pointer-events: none; }
+.board.demo .row { padding: 6px 8px 6px 6px; }
+.board.demo .letter { width: 40px; height: 40px; font-size: 1.3rem; }
+.stats .stat b { font-size: 1.25rem; }
+.cat-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cat-bars li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: .9rem; }
+.cat-bars .bar { grid-column: 1 / -1; height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.cat-bars .bar i { display: block; height: 100%; background: var(--ok); border-radius: 99px; }
+.cat-bars .pct { color: var(--muted); font-variant-numeric: tabular-nums; }
+.btn.danger { color: var(--bad); }
+.facts { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
