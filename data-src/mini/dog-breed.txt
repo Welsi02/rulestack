@@ -1,0 +1,131 @@
+# Dog Breed
+Labrador Retriever | Labrador | Lab
+German Shepherd | Alsatian
+Golden Retriever
+French Bulldog | Frenchie
+Bulldog | English Bulldog
+Poodle
+Beagle
+Rottweiler
+Dachshund | Sausage Dog | Wiener Dog
+Yorkshire Terrier | Yorkie
+Boxer
+Chihuahua
+Siberian Husky | Husky
+Great Dane
+Doberman | Dobermann | Doberman Pinscher
+Pug
+Shih Tzu
+Border Collie
+Collie | Rough Collie
+Cocker Spaniel
+Springer Spaniel | English Springer Spaniel
+Cavalier King Charles Spaniel | Cavalier
+Pomeranian
+Maltese
+Bichon Frise
+Shiba Inu | Shiba
+Akita
+Chow Chow
+Dalmatian
+Bernese Mountain Dog
+Saint Bernard | St Bernard | St. Bernard
+Newfoundland
+Mastiff
+Bullmastiff
+Greyhound
+Whippet
+Afghan Hound
+Basset Hound
+Bloodhound
+Irish Setter
+English Setter
+Irish Wolfhound
+Weimaraner
+Vizsla
+Pointer | English Pointer
+Jack Russell Terrier | Jack Russell
+Bull Terrier
+Staffordshire Bull Terrier | Staffy | Staffie
+Pit Bull | American Pit Bull Terrier | Pitbull
+West Highland White Terrier | Westie
+Scottish Terrier | Scottie
+Airedale Terrier | Airedale
+Schnauzer | Miniature Schnauzer | Giant Schnauzer
+Samoyed
+Alaskan Malamute | Malamute
+Australian Shepherd | Aussie
+Corgi | Welsh Corgi | Pembroke Welsh Corgi
+Shetland Sheepdog | Sheltie
+Old English Sheepdog
+Papillon
+Pekingese
+Lhasa Apso
+Havanese
+Basenji
+Rhodesian Ridgeback
+Leonberger
+Hovawart
+Kuvasz
+Komondor
+Keeshond
+Kerry Blue Terrier
+Kooikerhondje
+Landseer
+Lagotto Romagnolo
+Lakeland Terrier
+Eurasier
+Entlebucher Mountain Dog | Entlebucher
+English Foxhound
+Estrela Mountain Dog
+Nova Scotia Duck Tolling Retriever | Toller
+Norwegian Elkhound
+Norfolk Terrier
+Norwich Terrier
+Neapolitan Mastiff
+Rat Terrier
+Redbone Coonhound
+Russian Toy
+Maremma Sheepdog | Maremma
+Manchester Terrier
+Mudi
+Affenpinscher
+Akbash
+Azawakh
+Gordon Setter
+Groenendael
+Great Pyrenees | Pyrenean Mountain Dog
+Yakutian Laika
+Yorkipoo
+Italian Greyhound
+Ibizan Hound
+Icelandic Sheepdog
+Irish Terrier
+Tibetan Mastiff
+Tibetan Terrier
+Tosa
+Cane Corso
+Chinese Crested
+Cairn Terrier
+Pharaoh Hound
+Portuguese Water Dog
+Puli
+Fox Terrier
+Finnish Spitz
+Field Spaniel
+Sloughi
+Saluki
+Schipperke
+Dogue de Bordeaux
+Dandie Dinmont Terrier
+Deerhound | Scottish Deerhound
+Hokkaido
+Harrier
+Hamiltonstovare
+Japanese Chin
+Jindo | Korean Jindo
+Jagdterrier
+Otterhound
+Vallhund | Swedish Vallhund
+Wirehaired Pointing Griffon
+Welsh Terrier

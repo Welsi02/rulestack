@@ -1,0 +1,200 @@
+# Capital
+London
+Paris
+Berlin
+Rome
+Madrid
+Tokyo
+Beijing | Peking
+Washington | Washington DC | Washington D.C.
+Moscow
+Ottawa
+Canberra
+Brasilia
+Buenos Aires
+Mexico City
+New Delhi | Delhi
+Cairo
+Athens
+Vienna
+Amsterdam
+Brussels
+Lisbon
+Dublin
+Oslo
+Stockholm
+Copenhagen
+Helsinki
+Warsaw
+Prague
+Budapest
+Bern
+Seoul
+Bangkok
+Jakarta
+Manila
+Hanoi
+Kuala Lumpur
+Singapore
+Ankara
+Tehran
+Baghdad
+Riyadh
+Doha
+Abu Dhabi
+Kuwait City
+Muscat
+Amman
+Beirut
+Damascus
+Jerusalem
+Nairobi
+Addis Ababa
+Lagos
+Abuja
+Accra
+Dakar
+Rabat
+Algiers
+Tunis
+Tripoli
+Khartoum
+Kampala
+Kigali
+Kinshasa
+Luanda
+Lusaka
+Harare
+Pretoria
+Cape Town
+Windhoek
+Gaborone
+Maputo
+Antananarivo
+Dodoma
+Mogadishu
+Djibouti
+Asmara
+Lima
+Santiago
+Bogota
+Caracas
+Quito
+La Paz
+Sucre
+Asuncion
+Montevideo
+Havana
+Kingston
+Panama City
+San Jose
+Managua
+Tegucigalpa
+San Salvador
+Guatemala City
+Belmopan
+Port-au-Prince
+Santo Domingo
+Nassau
+Bridgetown
+Reykjavik
+Tallinn
+Riga
+Vilnius
+Minsk
+Kyiv | Kiev
+Chisinau
+Bucharest
+Sofia
+Belgrade
+Zagreb
+Ljubljana
+Sarajevo
+Podgorica
+Skopje
+Tirana
+Pristina
+Bratislava
+Valletta
+Nicosia
+Luxembourg
+Monaco
+Vaduz
+San Marino
+Andorra la Vella
+Vatican City
+Tbilisi
+Yerevan
+Baku
+Astana
+Tashkent
+Bishkek
+Dushanbe
+Ashgabat
+Kabul
+Islamabad
+Kathmandu
+Thimphu
+Dhaka
+Colombo
+Male
+Naypyidaw
+Vientiane
+Phnom Penh
+Ulaanbaatar | Ulan Bator
+Pyongyang
+Taipei
+Dili
+Port Moresby
+Wellington
+Suva
+Apia
+Honiara
+Nuku'alofa
+Port Vila
+Tarawa
+Majuro
+Funafuti
+Yaren
+Ngerulmud
+Palikir
+Yaounde
+Yamoussoukro
+Abidjan
+Bamako
+Ouagadougou
+Niamey
+N'Djamena
+Nouakchott
+Banjul
+Bissau
+Conakry
+Freetown
+Monrovia
+Lome
+Porto-Novo
+Libreville
+Malabo
+Brazzaville
+Bangui
+Juba
+Bujumbura | Gitega
+Lilongwe
+Maseru
+Mbabane
+Moroni
+Port Louis
+Victoria
+Praia
+Sao Tome
+Georgetown
+Paramaribo
+Port of Spain
+Castries
+Roseau
+Basseterre
+Kingstown
+St. George's
+Saint John's
+Sanaa
+Manama

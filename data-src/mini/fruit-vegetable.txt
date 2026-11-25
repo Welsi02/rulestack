@@ -1,0 +1,147 @@
+# Fruit/Vegetable
+Apple
+Banana
+Orange
+Grape
+Strawberry
+Pear
+Peach
+Plum
+Cherry
+Mango
+Pineapple
+Watermelon
+Melon
+Lemon
+Lime
+Grapefruit
+Kiwi | Kiwifruit
+Apricot
+Avocado
+Blueberry
+Raspberry
+Blackberry
+Cranberry
+Coconut
+Papaya
+Pomegranate
+Fig
+Date
+Nectarine
+Tangerine
+Mandarin
+Clementine
+Lychee | Litchi
+Passion Fruit
+Guava
+Persimmon
+Quince
+Gooseberry
+Elderberry
+Currant | Redcurrant | Blackcurrant
+Rhubarb
+Tomato
+Potato
+Carrot
+Onion
+Garlic
+Cucumber
+Lettuce
+Cabbage
+Broccoli
+Cauliflower
+Spinach
+Kale
+Pepper | Bell Pepper | Capsicum
+Chili | Chilli | Chili Pepper
+Eggplant | Aubergine
+Zucchini | Courgette
+Pumpkin
+Squash
+Celery
+Asparagus
+Artichoke
+Beetroot | Beet
+Radish
+Turnip
+Parsnip
+Leek
+Pea
+Bean | Green Bean
+Corn | Maize | Sweet Corn
+Mushroom
+Okra
+Sweet Potato
+Yam
+Yuzu
+Ginger
+Brussels Sprout | Brussels Sprouts
+Chard | Swiss Chard
+Fennel
+Kohlrabi
+Endive
+Arugula | Rocket
+Watercress
+Shallot
+Olive
+Jackfruit
+Durian
+Dragon Fruit | Pitaya
+Star Fruit | Carambola
+Ugli Fruit
+Ume
+Nashi
+Rambutan
+Mangosteen
+Kumquat
+Cantaloupe
+Honeydew
+Huckleberry
+Horseradish
+Jalapeno
+Jicama
+Jerusalem Artichoke
+Garden Pea
+Gherkin
+Grape Tomato
+Iceberg Lettuce
+Indian Fig
+Edamame
+Endive
+Navel Orange
+Nectarine
+Napa Cabbage
+Onion
+Orange
+Okra
+Tamarind
+Taro
+Tomatillo
+Cassava
+Chickpea
+Lentil
+Mulberry
+Medlar
+Marrow
+Mandarin
+Soybean | Soy Bean
+Salsify
+Sorrel
+Wasabi
+Water Chestnut
+Wax Bean
+Romaine | Romaine Lettuce
+Rutabaga | Swede
+Raisin
+Lingonberry
+Loquat
+Lemongrass
+Daikon
+Damson
+Dandelion
+Bok Choy | Pak Choi
+Bilberry
+Butternut Squash
+Plantain
+Prune
+Pomelo

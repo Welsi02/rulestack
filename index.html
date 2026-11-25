@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="A daily word game: one country, one category per letter.">
+  <title>Country Letters</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+    <!-- Home -->
+    <section id="screen-home" class="screen" hidden>
+      <header class="home-head">
+        <h1>Country Letters</h1>
+        <p class="tagline">One country. One category per letter. Beat the clock.</p>
+      </header>
+
+      <div class="card daily-card">
+        <div class="card-row">
+          <div>
+            <div class="eyebrow" id="home-daily-label">Daily</div>
+            <div class="card-title">Today's country</div>
+          </div>
+          <div class="streak" id="home-streak" title="Daily streak">🔥 0</div>
+        </div>
+        <p class="muted" id="home-daily-info">Same country for everyone. <span id="home-daily-seconds">90</span> seconds.</p>
+        <button class="btn primary" id="btn-daily">Play daily</button>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">Practice</div>
+        <p class="muted">A random country with the daily rules. Doesn't count for your streak.</p>
+        <button class="btn" id="btn-practice">Play random country</button>
+      </div>
+
+      <div class="card disabled">
+        <div class="eyebrow">Survival</div>
+        <p class="muted">Endless countries, time bonuses and jokers. Coming soon.</p>
+      </div>
+
+      <details class="how">
+        <summary>How to play</summary>
+        <ol>
+          <li>Every letter of the country gets a category, e.g. <b>G</b> → City.</li>
+          <li>Type a word from that category that starts with the letter (<i>Glasgow</i>).</li>
+          <li>Press <kbd>Enter</kbd> to check. Correct answers jump to the next line.</li>
+          <li>Press <kbd>Enter</kbd> on an empty line to skip ahead and come back later.</li>
+          <li>Small typos in longer words are fine. Capitals count as cities.</li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- Game -->
+    <section id="screen-game" class="screen" hidden>
+      <div class="game-top">
+        <button class="icon-btn" id="btn-quit" aria-label="Quit">✕</button>
+        <div class="game-title">
+          <span id="game-flag" class="flag"></span>
+          <span id="game-label"></span>
+        </div>
+        <div class="score-pill"><span id="game-score">0</span> pts</div>
+      </div>
+      <div class="timer">
+        <div class="timer-bar"><div id="timer-fill"></div></div>
+        <div class="timer-text" id="timer-text">1:30</div>
+      </div>
+
+      <div class="board-wrap">
+        <ol id="board" class="board"></ol>
+        <div id="ready" class="ready">
+          <div class="ready-flag" id="ready-flag"></div>
+          <div class="ready-name" id="ready-name"></div>
+          <p class="muted" id="ready-info"></p>
+          <button class="btn primary" id="btn-start">Start</button>
+        </div>
+      </div>
+
+      <button class="btn ghost" id="btn-giveup">Finish now</button>
+    </section>
+
+    <!-- Result -->
+    <section id="screen-result" class="screen" hidden>
+      <div class="result-head">
+        <div class="eyebrow" id="result-label"></div>
+        <div class="result-country"><span id="result-flag" class="flag"></span> <span id="result-name"></span></div>
+        <div class="result-score"><span id="result-score">0</span><small> pts</small></div>
+        <div class="muted" id="result-summary"></div>
+      </div>
+
+      <div class="share-row" id="share-row">
+        <button class="btn primary" id="btn-share">Share result</button>
+        <div class="streak big" id="result-streak"></div>
+      </div>
+      <pre class="share-preview" id="share-preview"></pre>
+
+      <ol id="result-board" class="result-board"></ol>
+
+      <div class="card fact">
+        <div class="eyebrow">Did you know?</div>
+        <p id="fact-text"></p>
+        <dl id="fact-list" class="fact-list"></dl>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn" id="btn-again">Play random country</button>
+        <button class="btn ghost" id="btn-home">Back to menu</button>
+      </div>
+      <p class="muted center" id="next-daily"></p>
+    </section>
+
+    <div id="loading" class="loading">Loading…</div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

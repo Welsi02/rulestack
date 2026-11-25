@@ -1,0 +1,198 @@
+# Country – one entry per line: Name | alternative | alternative
+United States | USA | US | United States of America | America
+China | People's Republic of China | PRC
+India
+Germany | Deutschland
+France
+United Kingdom | UK | Great Britain | Britain
+Japan
+Brazil | Brasil
+Italy
+Canada
+Russia | Russian Federation
+Australia
+Spain | Espana
+Mexico
+Indonesia
+South Korea | Korea | Republic of Korea
+Turkey | Turkiye
+Saudi Arabia
+Netherlands | Holland | The Netherlands
+Switzerland
+Argentina
+Sweden
+Poland
+Belgium
+Norway
+Austria
+Ireland | Eire
+Israel
+Denmark
+Egypt
+Nigeria
+South Africa
+Thailand
+Pakistan
+Philippines | The Philippines
+Vietnam | Viet Nam
+Bangladesh
+Iran
+Iraq
+Chile
+Colombia
+Peru
+Portugal
+Greece
+Finland
+New Zealand
+Kenya
+Morocco
+Ethiopia
+Ukraine
+Czech Republic | Czechia
+Romania
+Hungary
+Malaysia
+Singapore
+United Arab Emirates | UAE
+Qatar
+Kuwait
+Venezuela
+Cuba
+Jamaica
+Iceland
+Afghanistan
+Albania
+Algeria
+Andorra
+Angola
+Antigua and Barbuda
+Armenia
+Azerbaijan
+Bahamas | The Bahamas
+Bahrain
+Barbados
+Belarus
+Belize
+Benin
+Bhutan
+Bolivia
+Bosnia and Herzegovina | Bosnia
+Botswana
+Brunei
+Bulgaria
+Burkina Faso
+Burundi
+Cambodia
+Cameroon
+Cape Verde | Cabo Verde
+Central African Republic
+Chad
+Comoros
+Congo | Republic of the Congo
+Democratic Republic of the Congo | DR Congo | DRC
+Costa Rica
+Croatia
+Cyprus
+Djibouti
+Dominica
+Dominican Republic
+East Timor | Timor-Leste
+Ecuador
+El Salvador
+Equatorial Guinea
+Eritrea
+Estonia
+Eswatini | Swaziland
+Fiji
+Gabon
+Gambia | The Gambia
+Georgia
+Ghana
+Grenada
+Guatemala
+Guinea
+Guinea-Bissau
+Guyana
+Haiti
+Honduras
+Ivory Coast | Cote d'Ivoire
+Jordan
+Kazakhstan
+Kiribati
+Kosovo
+Kyrgyzstan
+Laos
+Latvia
+Lebanon
+Lesotho
+Liberia
+Libya
+Liechtenstein
+Lithuania
+Luxembourg
+Madagascar
+Malawi
+Maldives
+Mali
+Malta
+Marshall Islands
+Mauritania
+Mauritius
+Micronesia
+Moldova
+Monaco
+Mongolia
+Montenegro
+Mozambique
+Myanmar | Burma
+Namibia
+Nauru
+Nepal
+Nicaragua
+Niger
+North Korea
+North Macedonia | Macedonia
+Oman
+Palau
+Palestine
+Panama
+Papua New Guinea
+Paraguay
+Rwanda
+Saint Kitts and Nevis
+Saint Lucia
+Saint Vincent and the Grenadines
+Samoa
+San Marino
+Sao Tome and Principe
+Senegal
+Serbia
+Seychelles
+Sierra Leone
+Slovakia
+Slovenia
+Solomon Islands
+Somalia
+South Sudan
+Sri Lanka
+Sudan
+Suriname
+Syria
+Taiwan
+Tajikistan
+Tanzania
+Togo
+Tonga
+Trinidad and Tobago
+Tunisia
+Turkmenistan
+Tuvalu
+Uganda
+Uruguay
+Uzbekistan
+Vanuatu
+Vatican City | Vatican | Holy See
+Yemen
+Zambia
+Zimbabwe

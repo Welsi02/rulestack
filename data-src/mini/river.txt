@@ -1,0 +1,137 @@
+# River
+Nile
+Amazon
+Mississippi
+Yangtze | Yangtze River | Chang Jiang
+Danube | Donau
+Rhine | Rhein
+Thames
+Seine
+Volga
+Ganges | Ganga
+Mekong
+Congo
+Niger
+Zambezi
+Missouri
+Colorado
+Hudson
+Ohio
+Tigris
+Euphrates
+Indus
+Elbe
+Oder
+Vistula
+Loire
+Rhone
+Po
+Tiber
+Ebro
+Tagus | Tajo | Tejo
+Douro | Duero
+Guadalquivir
+Shannon
+Severn
+Mersey
+Tyne
+Trent
+Main
+Moselle | Mosel
+Neckar
+Weser
+Ems
+Isar
+Inn
+Dnieper | Dnipro
+Don
+Dniester
+Ural
+Ob
+Yenisei
+Lena
+Amur
+Irtysh
+Yellow River | Huang He
+Pearl River
+Brahmaputra
+Yamuna
+Godavari
+Krishna
+Irrawaddy | Ayeyarwady
+Orinoco
+Parana
+Paraguay
+Uruguay
+Magdalena
+Madeira
+Negro | Rio Negro
+Xingu
+Tocantins
+Sao Francisco
+Rio Grande
+Yukon
+Mackenzie
+St. Lawrence | Saint Lawrence
+Fraser
+Columbia
+Snake
+Tennessee
+Arkansas
+Red River
+Murray
+Darling
+Limpopo
+Orange
+Senegal
+Volta
+Okavango
+Jordan
+Euphrates
+Amu Darya
+Syr Darya
+Kura
+Neva
+Narva
+Daugava
+Nemunas | Neman
+Vltava | Moldau
+Morava
+Drava
+Sava
+Tisza
+Maritsa
+Struma
+Vardar
+Kizilirmak
+Euphrates
+Yarra
+Waikato
+Whanganui
+Ucayali
+Uruguay
+Usumacinta
+Ubangi
+Ussuri
+Ural
+Kama
+Kolyma
+Kasai
+Kafue
+Han
+Huai
+Helmand
+Hooghly
+Gambia
+Garonne
+Guadiana
+Gila
+Esk
+Exe
+Ems
+Eder
+Aare | Aar
+Adige
+Arno
+Avon
+Aller

@@ -1,0 +1,10 @@
+{
+  "name": "country-letters",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "build:mini": "node scripts/build-mini.mjs",
+    "test": "node --test tests/"
+  }
+}

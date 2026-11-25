@@ -1,0 +1,242 @@
+# City (capitals count as City; build script merges capital.txt into this list)
+New York | New York City | NYC
+Los Angeles | LA
+Shanghai
+Istanbul
+Mumbai | Bombay
+Sao Paulo
+Karachi
+Osaka
+Chicago
+Hong Kong
+Barcelona
+Milan | Milano
+Munich | Munchen
+Hamburg
+Frankfurt
+Cologne | Koln
+Dusseldorf
+Stuttgart
+Dresden
+Leipzig
+Bremen
+Hanover | Hannover
+Nuremberg | Nurnberg
+Bonn
+Heidelberg
+Zurich
+Geneva
+Basel
+Salzburg
+Innsbruck
+Graz
+Lyon
+Marseille
+Nice
+Toulouse
+Bordeaux
+Lille
+Strasbourg
+Nantes
+Naples | Napoli
+Turin | Torino
+Florence | Firenze
+Venice | Venezia
+Bologna
+Genoa
+Palermo
+Verona
+Pisa
+Seville | Sevilla
+Valencia
+Malaga
+Bilbao
+Granada
+Porto
+Rotterdam
+Utrecht
+The Hague | Den Haag | Hague
+Antwerp
+Ghent
+Bruges
+Manchester
+Liverpool
+Birmingham
+Leeds
+Glasgow
+Edinburgh
+Bristol
+Oxford
+Cambridge
+York
+Belfast
+Cork
+Krakow
+Gdansk
+Wroclaw
+Lodz
+Poznan
+Gothenburg
+Malmo
+Bergen
+Aarhus
+Odense
+Tampere
+Turku
+Thessaloniki
+Saint Petersburg | St Petersburg | St. Petersburg
+Novosibirsk
+Yekaterinburg
+Kazan
+Odessa | Odesa
+Kharkiv
+Lviv
+Izmir
+Antalya
+Dubai
+Jeddah
+Mecca
+Medina
+Tel Aviv
+Haifa
+Alexandria
+Giza
+Luxor
+Casablanca
+Marrakesh | Marrakech
+Fez | Fes
+Tangier
+Johannesburg
+Durban
+Mombasa
+Zanzibar
+Kano
+Ibadan
+Delhi
+Bangalore | Bengaluru
+Kolkata | Calcutta
+Chennai | Madras
+Hyderabad
+Ahmedabad
+Pune
+Jaipur
+Agra
+Varanasi
+Lahore
+Chittagong
+Guangzhou
+Shenzhen
+Chengdu
+Wuhan
+Xi'an | Xian
+Xiamen
+Hangzhou
+Nanjing
+Tianjin
+Qingdao
+Harbin
+Kunming
+Macau
+Yokohama
+Kyoto
+Nagoya
+Sapporo
+Kobe
+Fukuoka
+Hiroshima
+Nagasaki
+Busan
+Incheon
+Daegu
+Ho Chi Minh City | Saigon
+Da Nang
+Phuket
+Chiang Mai
+Yangon | Rangoon
+Mandalay
+Surabaya
+Bali | Denpasar
+Cebu
+Davao
+Sydney
+Melbourne
+Brisbane
+Perth
+Adelaide
+Darwin
+Hobart
+Auckland
+Christchurch
+Queenstown
+Toronto
+Montreal
+Vancouver
+Calgary
+Edmonton
+Quebec City | Quebec
+Winnipeg
+Halifax
+San Francisco
+San Diego
+Seattle
+Boston
+Miami
+Houston
+Dallas
+Austin
+Atlanta
+Denver
+Detroit
+Philadelphia | Philly
+Phoenix
+Las Vegas
+New Orleans
+Nashville
+Memphis
+Orlando
+Portland
+Pittsburgh
+Baltimore
+Minneapolis
+Cleveland
+Cincinnati
+Kansas City
+Salt Lake City
+Honolulu
+Anchorage
+Oakland
+Sacramento
+Tucson
+Omaha
+Guadalajara
+Monterrey
+Cancun
+Tijuana
+Acapulco
+Rio de Janeiro | Rio
+Salvador
+Fortaleza
+Recife
+Manaus
+Belo Horizonte
+Curitiba
+Porto Alegre
+Cordoba
+Rosario
+Mendoza
+Valparaiso
+Medellin
+Cali
+Cartagena
+Guayaquil
+Cusco | Cuzco
+Arequipa
+Maracaibo
+Uppsala
+Utsunomiya
+Ulsan
+Ufa
+Umea
+Ulm
+Uberlandia
+Udaipur
