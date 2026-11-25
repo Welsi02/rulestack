@@ -25,6 +25,10 @@ const FILES = {
   // US Census 1990 first names (public domain), ranked by frequency
   'census-male.txt': 'https://www2.census.gov/topics/genealogy/1990surnames/dist.male.first',
   'census-female.txt': 'https://www2.census.gov/topics/genealogy/1990surnames/dist.female.first',
+  // English words: SCOWL / English Speller Database, size 60 (permissive licence, see sources.html)
+  'scowl-60.txt': 'http://app.aspell.net/create?max_size=60&spelling=US&spelling=GBs&max_variant=1&diacritic=strip&download=wordlist&encoding=utf-8&format=inline',
+  // Word frequencies from OpenSubtitles 2018 (hermitdave/FrequencyWords, CC BY-SA 4.0)
+  'freq-en.txt': 'https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_50k.txt',
   // O*NET 31.0 job titles (CC BY 4.0)
   'onet-job-titles.csv': 'https://www.onetcenter.org/dl_files/database/db_31_0_csv/job_titles.csv',
 };

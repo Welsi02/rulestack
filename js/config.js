@@ -40,6 +40,30 @@ export const CONFIG = {
   // (1 = no preference, smaller = more variety).
   repeatWeight: 0.25,
 
+  // Rule Stack (word game): name a word that fits all active rules.
+  ruleStack: {
+    lives: 3,
+    maxRules: 3,              // a new rule each round; the oldest leaves when there are more
+    roundSeconds: 30,         // time per round at the start ...
+    roundSecondsStep: 1,      // ... minus this per round ...
+    roundSecondsMin: 15,      // ... but never less
+    // Difficulty = how many well-known words still fit. Starts around startTarget and
+    // shrinks by targetDecay per round, down to minTarget. Never fewer than minKnown.
+    startTarget: 800,
+    targetDecay: 0.72,
+    minTarget: 15,
+    minKnown: 8,
+    knownRank: 15000,         // the 15,000 most common English words count as "well-known"
+    knownPerLetter: 40,       // and the 40 most famous names per letter in each category
+    semanticWeight: 0.35,     // share of meaning rules ("An animal") vs. letter rules
+    candidates: 40,           // rules tried per round when picking the next one
+    // Points per word: rules × pointsPerRule + letters × pointsPerLetter + speed (up to speedMax)
+    pointsPerRule: 10,
+    pointsPerLetter: 2,
+    speedMax: 20,
+    rareBonus: 15,            // extra points for a word outside the well-known list
+  },
+
   // Scoring
   score: {
     perLetter: 10,          // points per letter of the answer

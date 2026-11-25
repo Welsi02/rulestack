@@ -6,6 +6,7 @@ import { dailyPuzzle, dailyPool, utcDateString } from './daily.js';
 import { SurvivalGame } from './survival.js';
 import { assignCategories } from './assign.js';
 import { idleReel, spinReel } from './reel.js';
+import { initRuleStack, openIntro as openRuleStack, homeBest as ruleStackBest } from './rulestack-ui.js';
 import { load, save, currentStreak, recordDailyPlayed, loadStats, recordRound, recordSurvival, resetAll } from './storage.js';
 import { pickFacts, keyFacts } from './facts.js';
 import { CATEGORIES, ALL_CATEGORIES } from './categories.js';
@@ -71,6 +72,7 @@ function renderHome() {
 
   const best = load('survival.best');
   $('home-best').textContent = best ? `🏆 ${best.score}` : '';
+  $('home-rs-best').textContent = ruleStackBest();
   $('home-survival-info').textContent =
     `Start with ${CONFIG.survival.startSeconds} s. Every word adds time, every complete country more. 3 jokers.`;
   show('home');
@@ -732,6 +734,8 @@ loadData()
   .then((d) => {
     data = d;
     $('loading').hidden = true;
+    initRuleStack({ data, show, toast, onHome: renderHome });
+    $('btn-rulestack').addEventListener('click', () => openRuleStack(data));
     if (load('tutorialSeen')) renderHome();
     else showTutorial();
   })

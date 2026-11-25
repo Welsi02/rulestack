@@ -295,3 +295,40 @@ kbd { font: inherit; font-size: .85em; border: 1px solid var(--line); border-bot
 .ready.quick { z-index: 4; gap: 8px; }
 .ready.quick .reel { --reel-h: 52px; }
 .board-wrap:has(.ready.quick:not([hidden])) { min-height: 280px; }
+
+/* ---------- Rule Stack ---------- */
+.badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: var(--accent); color: var(--accent-text); font-size: .65rem; letter-spacing: .04em; vertical-align: 1px; }
+.rs-status-row { display: flex; justify-content: space-between; align-items: center; font-size: .9rem; }
+.lives { font-size: 1.05rem; letter-spacing: 2px; }
+.rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rule {
+  display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 10px;
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 12px 12px 12px 10px;
+  font-weight: 600; transition: border-color .15s, background .15s;
+}
+.rule .num { width: 30px; height: 30px; border-radius: 99px; display: grid; place-items: center; background: var(--bg); font-weight: 800; font-size: .9rem; }
+.rule .state { font-size: 1.1rem; width: 1.4em; text-align: center; color: var(--muted); }
+.rule.ok { border-color: var(--ok); background: var(--ok-soft); }
+.rule.ok .state { color: var(--ok); }
+.rule.ok .num { background: var(--ok); color: #fff; }
+.rule.bad { border-color: var(--bad); }
+.rule .new { font-size: .65rem; font-weight: 800; color: var(--accent); letter-spacing: .06em; margin-left: 6px; vertical-align: 2px; }
+.rule.enter { animation: ruleIn .45s ease-out; }
+@keyframes ruleIn { from { opacity: 0; transform: translateY(-10px) scale(.97); } to { opacity: 1; transform: none; } }
+.rule.dropped { opacity: .5; text-decoration: line-through; border-style: dashed; animation: ruleOut 1.4s ease-in forwards; }
+@keyframes ruleOut { 0%, 60% { opacity: .55; max-height: 80px; } 100% { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; margin-top: -8px; border-width: 0; } }
+.rs-input-wrap { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 10px 14px; }
+.rs-input-wrap input { width: 100%; border: none; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 1.35rem; font-weight: 700; padding: 2px 0; }
+.rs-word { font-size: .8rem; color: var(--muted); min-height: 1.1em; }
+.rs-word.yes { color: var(--ok); }
+.rs-msg { text-align: center; font-weight: 600; }
+.rs-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rs-log li { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font-size: .9rem; display: flex; flex-direction: column; gap: 2px; }
+.rs-log li.fail { border-color: var(--bad-soft); background: var(--bad-soft); }
+.rs-log .top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+.rs-log .rules-line { color: var(--muted); font-size: .8rem; }
+.rs-log .ex { color: var(--muted); font-size: .82rem; }
+.rs-log .ex b { color: var(--text); font-weight: 600; }
+.rs-log li.fresh { animation: slidein .35s ease-out; }
+.timer-bar > div { height: 100%; width: 100%; background: var(--accent); border-radius: 99px; transition: background .3s; }
+.timer.low .timer-bar > div { background: var(--bad); }

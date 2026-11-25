@@ -58,6 +58,18 @@
         <button class="btn primary" id="btn-survival">Play survival</button>
       </div>
 
+      <div class="card rs-card">
+        <div class="card-row">
+          <div>
+            <div class="eyebrow">Rule Stack <span class="badge">New · Prototype</span></div>
+            <div class="card-title">One word. More and more rules.</div>
+          </div>
+          <div class="streak" id="home-rs-best" title="Highscore"></div>
+        </div>
+        <p class="muted">Name a word that fits every rule. Each round a new rule joins and the oldest one leaves.</p>
+        <button class="btn primary" id="btn-rulestack">Play Rule Stack</button>
+      </div>
+
       <button class="btn ghost" id="btn-help-2">How to play</button>
       <p class="footer-links"><a href="sources.html">Data sources &amp; licences</a></p>
     </section>
@@ -149,6 +161,66 @@
         <button class="btn ghost" id="btn-home">Back to menu</button>
       </div>
       <p class="muted center" id="next-daily"></p>
+    </section>
+
+    <!-- Rule Stack -->
+    <section id="screen-rules" class="screen" hidden>
+      <div class="hud">
+        <div class="game-top">
+          <button class="icon-btn" id="rs-quit" aria-label="Quit">✕</button>
+          <div class="game-title"><span id="rs-label">Rule Stack</span></div>
+          <div class="score-pill"><span id="rs-score">0</span> pts</div>
+        </div>
+        <div class="timer" id="rs-timer">
+          <div class="timer-bar"><div id="rs-timer-fill"></div></div>
+          <div class="timer-text" id="rs-timer-text">0:30</div>
+        </div>
+        <div class="rs-status-row">
+          <span class="lives" id="rs-lives" aria-label="Lives"></span>
+          <span class="muted" id="rs-fits"></span>
+        </div>
+      </div>
+
+      <div id="rs-intro" class="ready static">
+        <div class="ready-title">🧩 Rule Stack</div>
+        <div class="muted ready-info">
+          <ul>
+            <li>Type <b>one English word</b> (or a name like a country, city or animal) that fits <b>all</b> rules.</li>
+            <li>Every round a <b>new rule</b> joins. When there are 3, the oldest one leaves.</li>
+            <li>The rules light up green while you type.</li>
+            <li>Each word only once. Rare words score extra.</li>
+            <li>Time runs out → you lose a ❤️. Three hearts, then it's over.</li>
+          </ul>
+          <p class="best" id="rs-intro-best"></p>
+        </div>
+        <button class="btn primary" id="rs-start">Start</button>
+      </div>
+
+      <div id="rs-play" hidden>
+        <ol class="rules" id="rs-rules"></ol>
+        <div class="rs-input-wrap" id="rs-input-wrap">
+          <input id="rs-input" type="text" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" enterkeyhint="go" placeholder="Type a word…" aria-label="Your word">
+          <div class="rs-word" id="rs-word"></div>
+        </div>
+        <div class="hint rs-msg" id="rs-msg"></div>
+        <ol class="rs-log" id="rs-log"></ol>
+        <button class="btn ghost" id="rs-end">End run</button>
+      </div>
+
+      <div id="rs-over" hidden>
+        <div class="result-head">
+          <div class="eyebrow">Rule Stack · Game over</div>
+          <div class="result-score"><span id="rs-final">0</span><small> pts</small></div>
+          <div class="new-best" id="rs-newbest" hidden>🏆 New highscore!</div>
+          <div class="muted" id="rs-summary"></div>
+        </div>
+        <div class="result-actions">
+          <button class="btn primary" id="rs-again">Play again</button>
+          <button class="btn ghost" id="rs-home">Back to menu</button>
+        </div>
+        <div class="eyebrow">Your rounds</div>
+        <ol class="rs-log" id="rs-log-final"></ol>
+      </div>
     </section>
 
     <!-- Tutorial -->
