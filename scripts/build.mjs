@@ -1,6 +1,5 @@
 // Cleans the raw downloads (data-src/raw) + curated extras (data-src/extra) and writes
 //   data/categories/<id>.json   answers per category, indexed by first letter, most famous first
-//   data/countries.json         playable countries with facts
 // Run: npm run data:build   (after npm run data:fetch)
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { ALL_CATEGORIES } from '../js/categories.js';
@@ -90,7 +89,6 @@ for (const line of raw('countryInfo.txt').split('\n')) {
 }
 const pop = (c) => countryInfo.get(c.cca2)?.population ?? 0;
 const sortedCountries = [...mledoze].sort((a, b) => (b.independent - a.independent) || pop(b) - pop(a));
-const nameByCca3 = new Map(mledoze.map((c) => [c.cca3, c.name.common]));
 
 // Long official names ("Federal Republic of Germany") are skipped – nobody types them, and they
 // would make letters like R ("Republic of …") artificially easy.
@@ -211,32 +209,4 @@ for (const cat of ALL_CATEGORIES) {
   console.log(`${cat.id.padEnd(16)} ${String(entries.length).padStart(6)} entries  ${(json.length / 1024).toFixed(0).padStart(5)} KB`);
 }
 
-// ---------- playable countries with facts ----------
-const facts = JSON.parse(readFileSync(path('data-src/country-facts.json'), 'utf8'));
-const countries = sortedCountries
-  .filter((c) => c.independent)
-  .map((c) => {
-    const info = countryInfo.get(c.cca2) ?? {};
-    const curated = facts.find((f) => f.code === c.cca2);
-    return {
-      name: c.name.common,
-      code: c.cca2,
-      flag: c.flag,
-      official: c.name.official,
-      capital: c.capital?.[0] ?? info.capital ?? null,
-      capitals: c.capital?.length > 1 ? c.capital : undefined,
-      population: info.population || null,
-      area: c.area ?? info.area ?? null,
-      region: c.region,
-      subregion: c.subregion || null,
-      currencies: Object.values(c.currencies ?? {}).map((x) => x.name),
-      languages: Object.values(c.languages ?? {}),
-      landlocked: c.landlocked,
-      borders: (c.borders ?? []).map((b) => nameByCca3.get(b)).filter(Boolean),
-      demonym: c.demonyms?.eng?.m ?? null,
-      fact: curated?.fact,
-    };
-  });
-writeFileSync(path('data/countries.json'), JSON.stringify(countries) + '\n');
-console.log(`countries.json   ${countries.length} playable countries`);
-console.log(`Total answer data: ${(totalBytes / 1024 / 1024).toFixed(2)} MB (before gzip). Next: npm run data:coverage`);
+console.log(`Total answer data: ${(totalBytes / 1024 / 1024).toFixed(2)} MB (before gzip).`);

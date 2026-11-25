@@ -164,11 +164,10 @@ export function targetFor(round, cfg) {
  * Picks the rule for the next round. The oldest rule drops out once maxRules are active.
  * Only rules that leave at least cfg.minKnown well-known answers are allowed.
  */
-export function chooseNextRules(items, active, ctx, round, rand, cfg) {
+export function chooseNextRules(items, active, ctx, round, rand, cfg, target = targetFor(round, cfg)) {
   const keep = active.length >= cfg.maxRules ? active.slice(1) : [...active];
   const dropped = active.length >= cfg.maxRules ? active[0] : null;
   const base = items.filter((it) => keep.every((r) => r.test(it, ctx)));
-  const target = targetFor(round, cfg);
   const options = [];
   const tried = new Set();
   for (let i = 0; i < cfg.candidates; i++) {
@@ -186,6 +185,23 @@ export function chooseNextRules(items, active, ctx, round, rand, cfg) {
   const best = options.slice(0, 3);
   const choice = best[Math.floor(rand() * best.length)];
   return { rules: [...keep, choice.rule], dropped, rule: choice.rule };
+}
+
+/**
+ * The daily puzzle: a fixed list of rounds (rules don't depend on your answers, so everyone
+ * gets the same). `targets` = well-known words that should still fit, per round.
+ */
+export function buildSequence(items, rand, cfg, targets) {
+  const seq = [];
+  let active = [];
+  targets.forEach((target, i) => {
+    // ctx.prev = null → rules that refer to your previous word are never picked.
+    let next = chooseNextRules(items, active, { prev: null }, i + 1, rand, cfg, target);
+    if (!next) next = chooseNextRules(items, [], { prev: null }, i + 1, rand, cfg, target); // fresh start
+    seq.push(next);
+    active = next.rules;
+  });
+  return seq;
 }
 
 /**

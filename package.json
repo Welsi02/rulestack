@@ -1,13 +1,12 @@
 {
-  "name": "country-letters",
+  "name": "rule-stack",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node scripts/serve.mjs",
-    "data": "node scripts/fetch.mjs && node scripts/build.mjs && node scripts/build-words.mjs && node scripts/coverage.mjs && node scripts/daily-pool.mjs",
+    "data": "node scripts/fetch.mjs && node scripts/build.mjs && node scripts/build-words.mjs",
     "data:fetch": "node scripts/fetch.mjs",
-    "data:build": "node scripts/build.mjs && node scripts/build-words.mjs && node scripts/coverage.mjs && node scripts/daily-pool.mjs",
-    "data:coverage": "node scripts/coverage.mjs",
+    "data:build": "node scripts/build.mjs && node scripts/build-words.mjs",
     "test": "node --test tests/"
   }
 }

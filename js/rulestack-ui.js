@@ -1,9 +1,11 @@
-// Screen for the Rule Stack word game.
+// Game screen for both modes: Daily (fixed 6 rounds, same for everyone) and Survival (endless).
 import { CONFIG } from './config.js';
 import { Clock } from './clock.js';
-import { buildUniverse, ruleText } from './rules.js';
+import { ruleText, buildSequence } from './rules.js';
 import { RuleStackGame } from './rulestack.js';
-import { load, save } from './storage.js';
+import { seeded } from './rng.js';
+import { load, save, remove, currentStreak, recordDailyPlayed, recordDaily, recordSurvival } from './storage.js';
+import { dailyShareText, survivalShareText, shareResult } from './share.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -13,36 +15,49 @@ const el = (tag, cls, text) => {
   return e;
 };
 const cfg = CONFIG.ruleStack;
+const DEBUG = new URLSearchParams(location.search).has('debug');
 
-let universe = null;
-let universePromise = null;
+let ui; // { show, toast, onHome, universe, today }
+let mode = null; // 'daily' | 'survival'
 let game = null;
 let clock = null;
 let timer = null;
-let ui = null; // { show, toast, onHome }
+let sequenceCache = null;
 
-/** Loads the word list once (only when Rule Stack is opened). */
-function getUniverse(data) {
-  universePromise ??= fetch('./data/words.json')
-    .then((r) => {
-      if (!r.ok) throw new Error('Could not load data/words.json');
-      return r.json();
-    })
-    .then((words) => (universe = buildUniverse(words, data, cfg)));
-  return universePromise;
+// ---------- daily helpers ----------
+export function dayNumber(dateStr) {
+  return Math.round((Date.parse(dateStr) - Date.parse(CONFIG.epoch)) / 86400000) + 1;
 }
 
-export function initRuleStack(helpers) {
+/** The daily rounds for a date – identical for everyone because the random generator is seeded with the date. */
+export function dailySequence(universe, dateStr) {
+  if (sequenceCache?.date === dateStr) return sequenceCache.seq;
+  const seq = buildSequence([...universe.values()], seeded(`rulestack-daily-${dateStr}`), cfg, cfg.daily.targets);
+  sequenceCache = { date: dateStr, seq };
+  return seq;
+}
+
+export function dailyState(today) {
+  if (load(`daily.${today}`)) return 'done';
+  if (load(`daily-progress.${today}`)) return 'running';
+  return 'new';
+}
+
+// ---------- setup ----------
+export function initGame(helpers) {
   ui = helpers;
   $('rs-start').addEventListener('click', startGame);
-  $('rs-again').addEventListener('click', () => openIntro(helpers.data));
   $('rs-home').addEventListener('click', () => { stop(); ui.onHome(); });
-  $('rs-quit').addEventListener('click', () => {
-    if (game && !game.over && clock?.started && !clock.stopped && !confirm('Quit this run? It will not be saved.')) return;
-    stop();
-    ui.onHome();
+  $('rs-again').addEventListener('click', () => openSurvival());
+  $('rs-quit').addEventListener('click', quit);
+  $('rs-end').addEventListener('click', () => {
+    if (confirm(mode === 'daily' ? 'Give up today’s daily? It counts as played.' : 'End this run?')) endGame();
   });
-  $('rs-end').addEventListener('click', () => { if (confirm('End this run?')) endGame(); });
+  $('rs-share').addEventListener('click', async () => {
+    const outcome = await shareResult($('rs-share-preview').textContent);
+    if (outcome === 'copied') ui.toast('Copied to clipboard');
+    else if (outcome === 'failed') ui.toast('Could not share – copy the text below');
+  });
   const input = $('rs-input');
   input.addEventListener('input', liveCheck);
   input.addEventListener('keydown', (e) => {
@@ -52,58 +67,127 @@ export function initRuleStack(helpers) {
   });
 }
 
-export function homeBest() {
-  const best = load('rules.best');
-  return best ? `🏆 ${best.score}` : '';
+function quit() {
+  const running = game && !game.over && clock && !clock.stopped;
+  if (running && mode === 'survival' && !confirm('Quit this run? It will not be saved.')) return;
+  // A running daily keeps its clock (wall time) – you can continue from the menu.
+  stop(mode === 'daily');
+  game = null;
+  ui.onHome();
 }
 
-export async function openIntro(data) {
+function showPart(part) {
+  $('rs-intro').hidden = part !== 'intro';
+  $('rs-play').hidden = part !== 'play';
+  $('rs-over').hidden = part !== 'over';
+  $('rs-timer').style.visibility = part === 'over' ? 'hidden' : 'visible';
+  $('rs-end').textContent = mode === 'daily' ? 'Give up' : 'End run';
+  if (part !== 'play') $('rs-fits').textContent = '';
+}
+
+// ---------- open a mode ----------
+export function openDaily() {
+  mode = 'daily';
+  stop(true);
+  game = null;
+  const today = ui.today;
+  const number = dayNumber(today);
+  $('rs-label').textContent = `Daily #${number}`;
+  const done = load(`daily.${today}`);
+  if (done) {
+    ui.show('game');
+    return showOver(done);
+  }
+  const progress = load(`daily-progress.${today}`);
+  if (progress) return resumeDaily(progress);
+
+  resetHud(cfg.daily.lives, cfg.daily.roundSeconds);
+  $('rs-intro-title').textContent = `📅 Daily #${number}`;
+  fillIntro([
+    `${cfg.daily.targets.length} rounds – the same for everyone today.`,
+    'Each round one new rule joins; with three rules the oldest one leaves.',
+    `${cfg.daily.roundSeconds} seconds per round, ${cfg.daily.lives} hearts.`,
+    `Get through all ${cfg.daily.targets.length} rounds to solve the daily.`,
+  ], '');
+  showPart('intro');
+  ui.show('game');
+}
+
+export function openSurvival() {
+  mode = 'survival';
   stop();
   game = null;
-  $('rs-intro').hidden = false;
-  $('rs-play').hidden = true;
-  $('rs-over').hidden = true;
-  $('rs-score').textContent = '0';
-  $('rs-label').textContent = 'Rule Stack';
-  $('rs-lives').textContent = '❤️'.repeat(cfg.lives);
-  $('rs-fits').textContent = '';
-  setTimerDisplay(cfg.roundSeconds * 1000, cfg.roundSeconds * 1000);
-  const best = load('rules.best');
-  $('rs-intro-best').textContent = best ? `Highscore: ${best.score} pts · round ${best.round}` : '';
-  ui.show('rules');
-  const btn = $('rs-start');
-  if (!universe) {
-    btn.disabled = true;
-    btn.textContent = 'Loading words…';
-    try {
-      await getUniverse(data);
-    } catch (e) {
-      btn.textContent = 'Could not load the word list';
-      return;
-    }
-  }
-  btn.disabled = false;
-  btn.textContent = 'Start';
+  $('rs-label').textContent = 'Survival';
+  resetHud(cfg.lives, cfg.roundSeconds);
+  $('rs-intro-title').textContent = '⏱️ Survival';
+  const best = load('stats.survival', {}).best;
+  fillIntro([
+    'Endless rounds. Each round one new rule joins; with three rules the oldest one leaves.',
+    `${cfg.roundSeconds} seconds per round at first – it gets shorter, and the rules get tougher.`,
+    `${cfg.lives} hearts. Time runs out → you lose one.`,
+  ], best ? `Highscore: ${best} pts` : '');
+  showPart('intro');
+  ui.show('game');
 }
 
-const DEBUG = new URLSearchParams(location.search).has('debug');
+function fillIntro(lines, best) {
+  $('rs-intro-list').replaceChildren(...lines.map((t) => el('li', null, t)));
+  $('rs-intro-best').textContent = best;
+}
+
+function resetHud(lives, seconds) {
+  $('rs-score').textContent = '0';
+  $('rs-lives').textContent = '❤️'.repeat(lives);
+  $('rs-progress').textContent = '';
+  $('rs-fits').textContent = '';
+  setTimerDisplay(seconds * 1000, seconds * 1000);
+}
+
+function newGame() {
+  if (mode === 'daily') {
+    return new RuleStackGame(ui.universe, cfg, {
+      sequence: dailySequence(ui.universe, ui.today),
+      lives: cfg.daily.lives,
+      roundSeconds: cfg.daily.roundSeconds,
+    });
+  }
+  return new RuleStackGame(ui.universe, cfg);
+}
 
 function startGame() {
-  game = new RuleStackGame(universe, cfg);
+  game = newGame();
   if (DEBUG) window.ruleStackGame = game; // for testing in the browser console
-  $('rs-intro').hidden = true;
-  $('rs-play').hidden = false;
-  $('rs-over').hidden = true;
   $('rs-log').replaceChildren();
+  showPart('play');
   nextRound();
 }
 
+function resumeDaily(progress) {
+  game = newGame();
+  if (DEBUG) window.ruleStackGame = game;
+  game.restore(progress.snap);
+  $('rs-log').replaceChildren();
+  game.history.forEach((h) => addLog(h, $('rs-log'), true));
+  showPart('play');
+  ui.show('game');
+  if (game.over) return endGame();
+  if (game.resolved || !progress.endsAt) return nextRound();
+  clock = new Clock(game.roundSeconds());
+  clock.endsAt = progress.endsAt;
+  startRoundUi(true);
+}
+
+// ---------- rounds ----------
 function nextRound() {
   game.nextRound();
   clock = new Clock(game.roundSeconds());
   clock.start();
-  $('rs-label').textContent = `Round ${game.round}`;
-  renderRules(true);
+  saveProgress();
+  startRoundUi(true);
+}
+
+function startRoundUi(fresh) {
+  renderRules(fresh);
   renderHud();
   const input = $('rs-input');
   input.value = '';
@@ -112,6 +196,12 @@ function nextRound() {
   input.focus({ preventScroll: true });
   clearInterval(timer);
   timer = setInterval(tick, 100);
+  tick();
+}
+
+function saveProgress() {
+  if (mode !== 'daily' || !game) return;
+  save(`daily-progress.${ui.today}`, { snap: game.snapshot(), endsAt: clock?.endsAt ?? null });
 }
 
 function renderRules(fresh) {
@@ -124,7 +214,6 @@ function renderRules(fresh) {
   }
   game.rules.forEach((r, i) => {
     const li = el('li', 'rule');
-    li.dataset.i = i;
     const text = el('span', null, ruleText(r, game.ctx));
     if (r === game.newRule && fresh) {
       text.append(el('span', 'new', 'NEW'));
@@ -137,8 +226,7 @@ function renderRules(fresh) {
 
 function liveCheck() {
   if (!game) return;
-  const value = $('rs-input').value;
-  const res = game.check(value);
+  const res = game.check($('rs-input').value);
   const lis = [...$('rs-rules').querySelectorAll('.rule:not(.dropped)')];
   lis.forEach((li, i) => {
     const ok = res.rules[i];
@@ -156,24 +244,23 @@ function liveCheck() {
 }
 
 function submit() {
-  if (!game || game.over || !clock || clock.stopped) return;
+  if (!game || game.over || !clock || clock.stopped || game.resolved) return;
   const input = $('rs-input');
   const res = game.submit(input.value, clock.left() / 1000);
   if (res.ok) {
     clock.stop();
     addLog(game.history.at(-1), $('rs-log'), true);
-    ui.toast(`+${res.points}${res.rare ? ' · rare word!' : ''}`, 1200);
-    nextRound();
+    ui.toast(`+${res.points}${res.rare ? ' · rare word ✨' : ''}`, 1200);
+    afterRound();
     return;
   }
-  if (res.reason === 'empty') return;
-  const msg = { used: 'You already used that word', unknown: 'Not in our word list' }[res.reason];
+  if (res.reason === 'empty' || res.reason === 'closed') return;
   if (res.reason === 'rules') {
     const lis = [...$('rs-rules').querySelectorAll('.rule:not(.dropped)')];
     res.failed.forEach((i) => lis[i]?.classList.add('bad'));
     $('rs-msg').textContent = `Breaks rule ${res.failed.map((i) => i + 1).join(' and ')}`;
   } else {
-    $('rs-msg').textContent = msg;
+    $('rs-msg').textContent = { used: 'You already used that word', unknown: 'Not in our word list' }[res.reason];
   }
   const wrap = $('rs-input-wrap');
   wrap.classList.remove('shake');
@@ -183,7 +270,7 @@ function submit() {
 }
 
 function tick() {
-  if (!clock) return;
+  if (!clock || clock.stopped || !game) return;
   setTimerDisplay(clock.left(), clock.ms);
   if (clock.left() > 0) return;
   clearInterval(timer);
@@ -191,8 +278,13 @@ function tick() {
   game.timeout();
   addLog(game.history.at(-1), $('rs-log'), true);
   renderHud();
+  if (!game.over) ui.toast(`Time's up! ${game.lives} ${game.lives === 1 ? 'heart' : 'hearts'} left`, 1600);
+  afterRound();
+}
+
+function afterRound() {
+  saveProgress();
   if (game.over) return endGame();
-  ui.toast(`Time's up! ${game.lives} ${game.lives === 1 ? 'life' : 'lives'} left`, 1600);
   nextRound();
 }
 
@@ -203,50 +295,95 @@ function setTimerDisplay(left, full) {
   $('rs-timer').classList.toggle('low', left <= 5000);
 }
 
+function progressDots(history, total) {
+  return Array.from({ length: total }, (_, i) => (history[i] ? (history[i].ok ? '🟩' : '🟥') : '⬜')).join('');
+}
+
 function renderHud() {
   $('rs-score').textContent = game.score;
-  $('rs-lives').textContent = '❤️'.repeat(Math.max(0, game.lives)) + '🖤'.repeat(Math.max(0, cfg.lives - game.lives));
+  $('rs-lives').textContent = '❤️'.repeat(Math.max(0, game.lives)) + '🖤'.repeat(Math.max(0, game.maxLives - game.lives));
+  $('rs-progress').textContent = mode === 'daily' ? progressDots(game.history, game.maxRounds) : `Round ${game.round}`;
   $('rs-fits').textContent = `${game.knownFits} well-known word${game.knownFits === 1 ? '' : 's'} fit`;
 }
 
+/** One line in the round log. Example answers only for rounds you didn't solve. */
 function addLog(entry, list, prepend) {
   const li = el('li', `${entry.ok ? '' : 'fail'} fresh`);
   const top = el('div', 'top');
   top.append(
-    el('span', null, entry.ok ? `✓ ${entry.word}${entry.rare ? ' ✨' : ''}` : '✗ Time\'s up'),
+    el('span', null, entry.ok ? `✓ ${entry.word}${entry.rare ? ' ✨' : ''}` : '✗ Time’s up'),
     el('span', null, entry.ok ? `+${entry.points}` : `Round ${entry.round}`),
   );
   li.append(top);
   if (entry.rules) li.append(el('div', 'rules-line', entry.rules.join(' · ')));
-  const ex = el('div', 'ex', `${entry.possible} words would have fit${entry.examples.length ? ', e.g. ' : ''}`);
-  if (entry.examples.length) ex.append(el('b', null, entry.examples.join(', ')));
-  li.append(ex);
+  if (!entry.ok) {
+    const ex = el('div', 'ex', `${entry.possible} words would have fitted${entry.examples?.length ? ', e.g. ' : ''}`);
+    if (entry.examples?.length) ex.append(el('b', null, entry.examples.join(', ')));
+    li.append(ex);
+  }
   if (prepend) list.prepend(li);
   else list.append(li);
 }
 
+// ---------- end ----------
 function endGame() {
   if (!game) return;
   stop();
-  const best = load('rules.best');
-  const isBest = game.score > 0 && (!best || game.score > best.score);
-  if (isBest) save('rules.best', { score: game.score, round: game.round, words: game.words });
-  const stats = load('rules.stats', { games: 0, words: 0, bestRound: 0 });
-  save('rules.stats', { games: stats.games + 1, words: stats.words + game.words, bestRound: Math.max(stats.bestRound, game.round) });
-  $('rs-play').hidden = true;
-  $('rs-over').hidden = false;
-  $('rs-label').textContent = 'Game over';
-  $('rs-final').textContent = game.score;
-  $('rs-newbest').hidden = !isBest;
-  $('rs-summary').textContent = `${game.words} word${game.words === 1 ? '' : 's'} · reached round ${game.round}` +
-    (!isBest && best ? ` · highscore ${best.score}` : '');
-  const list = $('rs-log-final');
-  list.replaceChildren();
-  game.history.forEach((h) => addLog(h, list, false));
-  document.activeElement?.blur();
+  if (mode === 'daily') {
+    const today = ui.today;
+    const result = {
+      mode: 'daily', date: today, number: dayNumber(today), won: game.won, score: game.score,
+      words: game.words, rounds: game.history.map((h) => h.ok), total: game.maxRounds, history: game.history,
+    };
+    save(`daily.${today}`, result);
+    remove(`daily-progress.${today}`);
+    recordDailyPlayed(today);
+    recordDaily(result);
+    return showOver(result);
+  }
+  const result = { mode: 'survival', score: game.score, words: game.words, round: game.round, history: game.history };
+  const prevBest = load('stats.survival', {}).best ?? 0;
+  const isBest = recordSurvival(result);
+  showOver(result, isBest, prevBest);
 }
 
-function stop() {
+function showOver(result, isBest = false, prevBest = 0) {
+  showPart('over');
+  document.activeElement?.blur();
+  $('rs-final').textContent = result.score;
+  $('rs-score').textContent = result.score;
+  $('rs-newbest').hidden = !isBest;
+  if (result.mode === 'daily') {
+    const solved = result.rounds.filter(Boolean).length;
+    $('rs-over-label').textContent = `Daily #${result.number}`;
+    $('rs-over-title').textContent = result.won ? '✅ Solved!' : '❌ Not this time';
+    $('rs-summary').textContent = `${solved} of ${result.total} rounds · ${result.words} ${result.words === 1 ? 'word' : 'words'}`;
+    const streak = currentStreak(ui.today);
+    $('rs-streak').textContent = streak ? `🔥 ${streak}` : '';
+    const padded = { ...result, rounds: [...result.rounds, ...Array(Math.max(0, result.total - result.rounds.length)).fill(false)] };
+    $('rs-share-preview').textContent = dailyShareText(padded, streak);
+    $('rs-again').textContent = 'Play survival';
+    const ms = Date.parse(`${new Date(Date.now() + 86400000).toISOString().slice(0, 10)}T00:00:00Z`) - Date.now();
+    $('rs-next-daily').textContent = `Next daily in ${Math.floor(ms / 3600000)} h ${Math.floor((ms % 3600000) / 60000)} min`;
+    $('rs-lives').textContent = '';
+    $('rs-progress').textContent = progressDots(result.history, result.total);
+  } else {
+    $('rs-over-label').textContent = 'Survival · Game over';
+    $('rs-over-title').textContent = `Round ${result.round}`;
+    $('rs-summary').textContent = `${result.words} ${result.words === 1 ? 'word' : 'words'}` +
+      (!isBest && prevBest ? ` · highscore ${prevBest}` : isBest && prevBest ? ` · previous best ${prevBest}` : '');
+    $('rs-streak').textContent = '';
+    $('rs-share-preview').textContent = survivalShareText(result);
+    $('rs-again').textContent = 'Play again';
+    $('rs-next-daily').textContent = '';
+  }
+  const list = $('rs-log-final');
+  list.replaceChildren();
+  // Newest round on top.
+  [...result.history].reverse().forEach((h) => addLog(h, list, false));
+}
+
+function stop(keepDailyClock = false) {
   clearInterval(timer);
-  clock?.stop();
+  if (!keepDailyClock) clock?.stop();
 }

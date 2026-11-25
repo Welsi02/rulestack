@@ -1,6 +1,7 @@
-# Country Letters
+# Rule Stack
 
-A daily word game: one country, one category per letter.
+A word game: name one word that fits every rule. Each round a new rule joins.
+Daily (6 rounds, the same for everyone) and Survival (endless).
 
 ## Start the game
 
@@ -37,5 +38,4 @@ npm run data:build
 
 - Extra answers: add lines to `data-src/extra/<category>.txt`
 - Wrong answers to exclude: `data-src/overrides/blocklist.txt`
-- Answers per category and letter: `data/coverage.md`
-- The order of daily countries is frozen in `data/daily-pool.json` (new countries are only appended)
+- Words that should never appear: `data-src/overrides/offensive.txt`

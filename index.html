@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="A daily word game: one country, one category per letter.">
+  <meta name="description" content="A word game: name one word that fits every rule. A new rule each round.">
   <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
   <!-- Link preview when the game is shared in chats / social media -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Country Letters">
-  <meta property="og:description" content="One country. One category per letter. Beat the clock – a new country every day.">
-  <title>Country Letters</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
+  <meta property="og:title" content="Rule Stack">
+  <meta property="og:description" content="One word. More and more rules. A new daily puzzle every day.">
+  <title>Rule Stack</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -24,26 +24,20 @@
         <button class="icon-btn" id="btn-stats" aria-label="Statistics" title="Statistics">📊</button>
       </div>
       <header class="home-head">
-        <h1>Country Letters</h1>
-        <p class="tagline">One country. One category per letter. Beat the clock.</p>
+        <h1>Rule Stack</h1>
+        <p class="tagline">One word. More and more rules.</p>
       </header>
 
-      <div class="card daily-card">
+      <div class="card">
         <div class="card-row">
           <div>
             <div class="eyebrow" id="home-daily-label">Daily</div>
-            <div class="card-title">Today's country</div>
+            <div class="card-title">Today's puzzle</div>
           </div>
           <div class="streak" id="home-streak" title="Daily streak">🔥 0</div>
         </div>
-        <p class="muted" id="home-daily-info">Same country for everyone. <span id="home-daily-seconds">90</span> seconds.</p>
+        <p class="muted" id="home-daily-info"></p>
         <button class="btn primary" id="btn-daily">Play daily</button>
-      </div>
-
-      <div class="card">
-        <div class="eyebrow">Practice</div>
-        <p class="muted">A random country with the daily rules. Doesn't count for your streak.</p>
-        <button class="btn" id="btn-practice">Play random country</button>
       </div>
 
       <div class="card">
@@ -54,120 +48,19 @@
           </div>
           <div class="streak" id="home-best" title="Highscore"></div>
         </div>
-        <p class="muted" id="home-survival-info"></p>
+        <p class="muted">Endless rounds. The rules get tougher and the clock gets shorter.</p>
         <button class="btn primary" id="btn-survival">Play survival</button>
-      </div>
-
-      <div class="card rs-card">
-        <div class="card-row">
-          <div>
-            <div class="eyebrow">Rule Stack <span class="badge">New · Prototype</span></div>
-            <div class="card-title">One word. More and more rules.</div>
-          </div>
-          <div class="streak" id="home-rs-best" title="Highscore"></div>
-        </div>
-        <p class="muted">Name a word that fits every rule. Each round a new rule joins and the oldest one leaves.</p>
-        <button class="btn primary" id="btn-rulestack">Play Rule Stack</button>
       </div>
 
       <button class="btn ghost" id="btn-help-2">How to play</button>
       <p class="footer-links"><a href="sources.html">Data sources &amp; licences</a></p>
     </section>
 
-    <!-- Game -->
+    <!-- Game (daily + survival) -->
     <section id="screen-game" class="screen" hidden>
       <div class="hud">
         <div class="game-top">
-          <button class="icon-btn" id="btn-quit" aria-label="Quit">✕</button>
-          <div class="game-title">
-            <span id="game-flag" class="flag"></span>
-            <span id="game-label"></span>
-          </div>
-          <div class="score-pill"><span id="game-score">0</span> pts</div>
-        </div>
-        <div class="timer">
-          <div class="timer-bar"><div id="timer-fill"></div></div>
-          <div class="timer-text" id="timer-text">1:30</div>
-          <div class="time-bonus" id="time-bonus"></div>
-        </div>
-        <div class="jokers" id="jokers" hidden>
-          <button class="joker" data-joker="reroll" title="Give the current letter a new category">
-            <span class="j-icon">🎲</span><span class="j-label">Reroll</span><span class="j-count"></span><kbd class="j-key"></kbd>
-          </button>
-          <button class="joker" data-joker="skip" title="Skip the current letter (no complete-country bonus)">
-            <span class="j-icon">⏭️</span><span class="j-label">Skip</span><span class="j-count"></span><kbd class="j-key"></kbd>
-          </button>
-          <button class="joker" data-joker="time" title="Add time">
-            <span class="j-icon">⏱️</span><span class="j-label" id="joker-time-label">+10 s</span><span class="j-count"></span><kbd class="j-key"></kbd>
-          </button>
-        </div>
-      </div>
-
-      <div class="country-banner" id="country-banner" hidden>
-        <span id="banner-flag" class="flag"></span>
-        <span id="banner-name"></span>
-        <span class="muted" id="banner-level"></span>
-      </div>
-
-      <div class="board-wrap">
-        <ol id="board" class="board"></ol>
-        <div id="ready" class="ready static">
-          <div class="ready-title" id="ready-title"></div>
-          <div class="reel" id="reel" aria-hidden="true"></div>
-          <div class="ready-name" id="ready-name" aria-live="polite"></div>
-          <div class="muted ready-info" id="ready-info"></div>
-          <button class="btn primary" id="btn-start">Spin</button>
-        </div>
-      </div>
-
-      <p class="key-help" id="key-help"><kbd>Enter</kbd> check · <kbd>↑</kbd><kbd>↓</kbd> move<span id="key-help-jokers"> · <kbd id="key-mod">Alt</kbd>+<kbd>1</kbd>–<kbd>3</kbd> jokers</span></p>
-      <button class="btn ghost" id="btn-giveup">Finish now</button>
-    </section>
-
-    <!-- Result -->
-    <section id="screen-result" class="screen" hidden>
-      <div class="result-head">
-        <div class="eyebrow" id="result-label"></div>
-        <div class="result-country"><span id="result-flag" class="flag"></span> <span id="result-name"></span></div>
-        <div class="result-score"><span id="result-score">0</span><small> pts</small></div>
-        <div class="new-best" id="result-best" hidden>🏆 New highscore!</div>
-        <div class="muted" id="result-summary"></div>
-      </div>
-
-      <div class="stats" id="result-stats" hidden></div>
-      <div class="card" id="result-trail-card" hidden>
-        <div class="eyebrow">Countries</div>
-        <ol class="trail" id="result-trail"></ol>
-      </div>
-
-      <div class="share-row" id="share-row">
-        <button class="btn primary" id="btn-share">Share result</button>
-        <div class="streak big" id="result-streak"></div>
-      </div>
-      <pre class="share-preview" id="share-preview"></pre>
-
-      <div class="eyebrow" id="result-board-label" hidden></div>
-      <ol id="result-board" class="result-board"></ol>
-
-      <div class="card fact" id="fact-card">
-        <div class="eyebrow">Did you know?</div>
-        <div id="fact-text"></div>
-        <dl id="fact-list" class="fact-list"></dl>
-      </div>
-
-      <div class="result-actions">
-        <button class="btn" id="btn-again">Play again</button>
-        <button class="btn ghost" id="btn-result-stats">Statistics</button>
-        <button class="btn ghost" id="btn-home">Back to menu</button>
-      </div>
-      <p class="muted center" id="next-daily"></p>
-    </section>
-
-    <!-- Rule Stack -->
-    <section id="screen-rules" class="screen" hidden>
-      <div class="hud">
-        <div class="game-top">
-          <button class="icon-btn" id="rs-quit" aria-label="Quit">✕</button>
+          <button class="icon-btn" id="rs-quit" aria-label="Back to menu">✕</button>
           <div class="game-title"><span id="rs-label">Rule Stack</span></div>
           <div class="score-pill"><span id="rs-score">0</span> pts</div>
         </div>
@@ -177,20 +70,15 @@
         </div>
         <div class="rs-status-row">
           <span class="lives" id="rs-lives" aria-label="Lives"></span>
+          <span class="rs-progress" id="rs-progress"></span>
           <span class="muted" id="rs-fits"></span>
         </div>
       </div>
 
       <div id="rs-intro" class="ready static">
-        <div class="ready-title">🧩 Rule Stack</div>
+        <div class="ready-title" id="rs-intro-title"></div>
         <div class="muted ready-info">
-          <ul>
-            <li>Type <b>one English word</b> (or a name like a country, city or animal) that fits <b>all</b> rules.</li>
-            <li>Every round a <b>new rule</b> joins. When there are 3, the oldest one leaves.</li>
-            <li>The rules light up green while you type.</li>
-            <li>Each word only once. Rare words score extra.</li>
-            <li>Time runs out → you lose a ❤️. Three hearts, then it's over.</li>
-          </ul>
+          <ul id="rs-intro-list"></ul>
           <p class="best" id="rs-intro-best"></p>
         </div>
         <button class="btn primary" id="rs-start">Start</button>
@@ -202,22 +90,29 @@
           <input id="rs-input" type="text" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" enterkeyhint="go" placeholder="Type a word…" aria-label="Your word">
           <div class="rs-word" id="rs-word"></div>
         </div>
-        <div class="hint rs-msg" id="rs-msg"></div>
+        <div class="hint rs-msg" id="rs-msg" aria-live="polite"></div>
         <ol class="rs-log" id="rs-log"></ol>
         <button class="btn ghost" id="rs-end">End run</button>
       </div>
 
       <div id="rs-over" hidden>
         <div class="result-head">
-          <div class="eyebrow">Rule Stack · Game over</div>
+          <div class="eyebrow" id="rs-over-label"></div>
+          <div class="result-country" id="rs-over-title"></div>
           <div class="result-score"><span id="rs-final">0</span><small> pts</small></div>
           <div class="new-best" id="rs-newbest" hidden>🏆 New highscore!</div>
           <div class="muted" id="rs-summary"></div>
         </div>
+        <div class="share-row">
+          <button class="btn primary" id="rs-share">Share result</button>
+          <div class="streak big" id="rs-streak"></div>
+        </div>
+        <pre class="share-preview" id="rs-share-preview"></pre>
         <div class="result-actions">
-          <button class="btn primary" id="rs-again">Play again</button>
+          <button class="btn" id="rs-again">Play survival</button>
           <button class="btn ghost" id="rs-home">Back to menu</button>
         </div>
+        <p class="muted center" id="rs-next-daily"></p>
         <div class="eyebrow">Your rounds</div>
         <ol class="rs-log" id="rs-log-final"></ol>
       </div>
@@ -233,43 +128,39 @@
 
       <div class="card tut">
         <div class="tut-step">1</div>
-        <p>You get a country. Its name is written top to bottom, and <b>every letter gets a category</b>.</p>
-        <ol class="board demo">
-          <li class="row solved"><div class="letter">P</div><div class="row-main"><div class="cat"><span>City</span><span class="pts">+92</span></div><input value="Paris" readonly tabindex="-1" aria-label="Example answer"></div></li>
-          <li class="row solved"><div class="letter">E</div><div class="row-main"><div class="cat"><span>Animal</span><span class="pts">+85</span></div><input value="Elephant" readonly tabindex="-1" aria-label="Example answer"></div></li>
-          <li class="row active"><div class="letter">R</div><div class="row-main"><div class="cat"><span>River</span><span class="pts"></span></div><input value="Rhi" readonly tabindex="-1" aria-label="Example answer"></div></li>
-          <li class="row"><div class="letter">U</div><div class="row-main"><div class="cat"><span>Job</span><span class="pts"></span></div><input placeholder="U…" readonly tabindex="-1" aria-label="Example answer"></div></li>
+        <p>Type <b>one word</b> that fits <b>every rule</b> and press <kbd>Enter</kbd>. Rules light up green while you type.</p>
+        <ol class="rules demo">
+          <li class="rule ok"><span class="num">1</span><span>Contains the letter “B”</span><span class="state">✓</span></li>
+          <li class="rule ok"><span class="num">2</span><span>An animal</span><span class="state">✓</span></li>
+          <li class="rule"><span class="num">3</span><span>At least 7 letters <span class="new">NEW</span></span><span class="state">·</span></li>
         </ol>
+        <div class="rs-input-wrap demo"><input value="rabbit" readonly tabindex="-1" aria-label="Example"><div class="rs-word yes">real word ✓</div></div>
+        <p class="muted">“rabbit” fits rules 1 and 2, but has only 6 letters – “buffalo” would work.</p>
       </div>
 
       <div class="card tut">
         <div class="tut-step">2</div>
-        <p>Type a word of that category starting with the letter and press <kbd>Enter</kbd>. Correct answers turn green and you jump to the next line.</p>
+        <p>Every round a <b>new rule</b> joins. With three rules on the table, the <b>oldest one leaves</b>.</p>
         <ul>
-          <li><kbd>Enter</kbd> on an empty line skips ahead – you can come back.</li>
-          <li>Upper/lower case and accents don't matter, and small typos in longer words are fine.</li>
-          <li>Capitals count as cities. Common alternative names work too (<i>USA</i>, <i>Holland</i>).</li>
+          <li>Any English word counts – and names: countries, cities, animals, first names, jobs …</li>
+          <li>Every word only once per game.</li>
+          <li>Fast answers, long words and more rules score more. Rare words ✨ give a bonus.</li>
         </ul>
       </div>
 
       <div class="card tut">
-        <div class="tut-step">3</div>
-        <p><b>Points:</b> longer words score more, fast answers get a speed bonus, and solving every letter gives a big bonus.</p>
+        <div class="tut-step">❤️</div>
+        <p>When the time runs out you lose a heart and see a few words that would have fitted. Three hearts and you're out.</p>
       </div>
 
       <div class="card tut">
         <div class="tut-step">📅</div>
-        <p><b>Daily:</b> one country per day, the same for everyone. Keep your 🔥 streak alive and share your result.</p>
+        <p><b>Daily:</b> six rounds, the same for everyone. Get through all six to solve it, keep your 🔥 streak and share your result.</p>
       </div>
 
       <div class="card tut">
         <div class="tut-step">⏱️</div>
-        <p><b>Survival:</b> you start with little time. Every correct word adds seconds, a complete country adds more – then the next country starts right away. Bonuses shrink every level.</p>
-        <ul>
-          <li>🎲 <b>Reroll</b> – a new category for the current letter</li>
-          <li>⏭️ <b>Skip</b> – skip the letter (no country bonus)</li>
-          <li>⏱️ <b>+10 s</b> – extra time</li>
-        </ul>
+        <p><b>Survival:</b> endless rounds. The rules get tougher and the time per round gets shorter. How far can you get?</p>
       </div>
 
       <button class="btn primary" id="btn-tutorial-done">Let's play</button>
@@ -289,11 +180,6 @@
       <div class="card">
         <div class="eyebrow">Survival</div>
         <div class="stats" id="stats-survival"></div>
-      </div>
-      <div class="card">
-        <div class="eyebrow">Categories</div>
-        <p class="muted" id="stats-cat-info"></p>
-        <ul class="cat-bars" id="stats-categories"></ul>
       </div>
       <button class="btn ghost danger" id="btn-reset">Reset all statistics</button>
     </section>

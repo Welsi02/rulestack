@@ -1,16 +1,25 @@
 // Rule Stack game: name a word that fits all active rules. Every round a new rule
 // joins and the oldest one leaves. Run out of time and you lose a life.
+//   Survival: endless, rules are picked on the fly and get harder.
+//   Daily:    a fixed sequence of rounds (the same for everyone); finish them all to win.
 import { normalize } from './normalize.js';
 import { chooseNextRules, solutions, ruleText } from './rules.js';
 
 export class RuleStackGame {
-  constructor(universe, cfg, rand = Math.random) {
+  /**
+   * opts: { rand, sequence (daily rounds), lives, roundSeconds (fixed time per round) }
+   */
+  constructor(universe, cfg, opts = {}) {
     this.map = universe;
     this.items = [...universe.values()];
     this.cfg = cfg;
-    this.rand = rand;
+    this.rand = opts.rand ?? Math.random;
+    this.sequence = opts.sequence ?? null;
+    this.fixedSeconds = opts.roundSeconds ?? null;
+    this.lives = opts.lives ?? cfg.lives;
+    this.maxLives = this.lives;
     this.round = 0;
-    this.lives = cfg.lives;
+    this.resolved = false; // current round answered or timed out
     this.score = 0;
     this.words = 0;
     this.rules = [];
@@ -20,12 +29,17 @@ export class RuleStackGame {
     this.prev = null;
     this.history = [];
     this.fits = [];
+    this.knownFits = 0;
   }
 
   get ctx() { return { prev: this.prev }; }
-  get over() { return this.lives <= 0; }
+  get maxRounds() { return this.sequence ? this.sequence.length : Infinity; }
+  /** Game ends when all lives are gone, or after the last daily round. */
+  get over() { return this.lives <= 0 || (this.resolved && this.round >= this.maxRounds); }
+  get won() { return !!this.sequence && this.lives > 0 && this.resolved && this.round >= this.maxRounds; }
 
   roundSeconds() {
+    if (this.fixedSeconds) return this.fixedSeconds;
     const c = this.cfg;
     return Math.max(c.roundSecondsMin, c.roundSeconds - (this.round - 1) * c.roundSecondsStep);
   }
@@ -33,11 +47,14 @@ export class RuleStackGame {
   /** Starts the next round with one new rule. */
   nextRound() {
     this.round++;
-    const next = chooseNextRules(this.items, this.rules, this.ctx, this.round, this.rand, this.cfg);
-    if (!next) {
-      // Extremely rare: no rule fits – start over with a single fresh rule.
-      this.rules = [];
-      return this.nextRound();
+    this.resolved = false;
+    let next;
+    if (this.sequence) {
+      next = this.sequence[this.round - 1];
+    } else {
+      next = chooseNextRules(this.items, this.rules, this.ctx, this.round, this.rand, this.cfg)
+        // Extremely rare: no rule fits – start over with a single fresh rule.
+        ?? chooseNextRules(this.items, [], this.ctx, this.round, this.rand, this.cfg);
     }
     this.rules = next.rules;
     this.dropped = next.dropped;
@@ -61,6 +78,7 @@ export class RuleStackGame {
 
   /** Returns { ok, points, item, rare } or { ok: false, reason: 'empty'|'used'|'unknown'|'rules', failed: [ruleIndex] }. */
   submit(input, secondsLeft) {
+    if (this.resolved) return { ok: false, reason: 'closed' };
     const n = normalize(input);
     if (!n) return { ok: false, reason: 'empty' };
     if (this.used.has(n)) return { ok: false, reason: 'used' };
@@ -76,21 +94,45 @@ export class RuleStackGame {
     this.score += points;
     this.words++;
     this.used.add(n);
-    this.history.push({ round: this.round, rules: this.ruleTexts(), ok: true, word: item.show, points, rare, possible: this.fits.length, known: this.knownFits, examples: this.examples(item) });
+    this.history.push({ round: this.round, rules: this.ruleTexts(), ok: true, word: item.show, points, rare, possible: this.fits.length });
     this.prev = item;
+    this.resolved = true;
     return { ok: true, points, item, rare };
   }
 
-  /** Time is up: lose a life. */
+  /** Time is up: lose a life. Examples are only kept for rounds you didn't solve. */
   timeout() {
+    if (this.resolved) return;
     this.lives--;
-    this.history.push({ round: this.round, rules: this.ruleTexts(), ok: false, possible: this.fits.length, known: this.knownFits, examples: this.examples() });
+    this.resolved = true;
+    this.history.push({ round: this.round, rules: this.ruleTexts(), ok: false, possible: this.fits.length, examples: this.examples() });
   }
 
   ruleTexts() { return this.rules.map((r) => ruleText(r, this.ctx)); }
 
-  /** A few well-known answers that would have fitted (other than `except`). */
-  examples(except = null, count = 3) {
-    return this.fits.filter((it) => it !== except).slice(0, count).map((it) => it.show);
+  /** A few well-known answers that would have fitted. */
+  examples(count = 3) {
+    return this.fits.slice(0, count).map((it) => it.show);
+  }
+
+  /** Plain data for saving a daily in progress. */
+  snapshot() {
+    return {
+      round: this.round, resolved: this.resolved, lives: this.lives, score: this.score, words: this.words,
+      used: [...this.used], prev: this.prev?.n ?? null, history: this.history,
+    };
+  }
+
+  /** Continues a saved daily (the sequence must be the same). */
+  restore(s) {
+    this.lives = s.lives;
+    this.score = s.score;
+    this.words = s.words;
+    this.used = new Set(s.used);
+    this.prev = s.prev ? this.map.get(s.prev) ?? null : null;
+    this.history = s.history;
+    this.round = s.round - 1;
+    this.nextRound();
+    this.resolved = s.resolved;
   }
 }

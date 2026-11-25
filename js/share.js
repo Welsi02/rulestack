@@ -1,15 +1,14 @@
 import { CONFIG } from './config.js';
 
-export function shareText(result, streak, cfg = CONFIG) {
-  const grid = result.slots.map((s) => `${s.letter}${s.status === 'solved' ? '🟩' : '⬛'}`).join(' ');
-  const parts = [`${result.flag} ${grid}`, `${result.score} pts`];
+export function dailyShareText(result, streak, cfg = CONFIG) {
+  const grid = result.rounds.map((ok) => (ok ? '🟩' : '🟥')).join('');
+  const parts = [`${grid}`, `${result.score} pts`];
   if (streak > 0) parts.push(`🔥${streak}`);
-  return `${cfg.gameName} #${result.number}\n${parts.join(' · ')}`;
+  return `${cfg.gameName} #${result.number} ${result.won ? '✅' : '❌'}\n${parts.join(' · ')}`;
 }
 
 export function survivalShareText(result, cfg = CONFIG) {
-  const flags = result.countries.map((c) => (c.all ? c.flag : '⬜')).join('');
-  return `${cfg.gameName} · Survival\n⏱️ ${result.score} pts · ${result.completed} ${result.completed === 1 ? 'country' : 'countries'} · ${result.words} ${result.words === 1 ? 'word' : 'words'}\n${flags}`;
+  return `${cfg.gameName} · Survival\n🧩 Round ${result.round} · ${result.words} ${result.words === 1 ? 'word' : 'words'} · ${result.score} pts`;
 }
 
 function copyFallback(text) {

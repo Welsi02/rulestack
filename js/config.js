@@ -1,53 +1,21 @@
 // All tunable numbers in one place.
 export const CONFIG = {
-  gameName: 'Country Letters',
+  gameName: 'Rule Stack',
 
-  // A category is only offered for a letter if the database has at least this many answers.
-  minAnswers: 5,
+  // Daily puzzles are numbered from this UTC date ("Rule Stack #1").
+  epoch: '2026-11-25',
 
-  // Categories that are switched off (ids from js/categories.js). Remove an id to switch it back on.
+  // Categories that are switched off (ids from js/categories.js). Only affects the database page.
   disabledCategories: ['dog-breed'],
 
-  // Country name length (letters only, spaces skipped).
-  daily: { minLetters: 4, maxLetters: 10, seconds: 90 },
-  survival: {
-    minLetters: 3,
-    maxLetters: 15,
-    startSeconds: 15,
-    // Countries start short and get longer: max letters = startMaxLetters + (level-1) * lettersPerLevel
-    startMaxLetters: 6,
-    lettersPerLevel: 1,
-    // Time bonuses (seconds). They shrink by `bonusDecay` (6 %) per level, down to the minimum.
-    wordBonus: 10,
-    wordBonusMin: 4,
-    countryBonus: 20,
-    countryBonusMin: 8,
-    bonusDecay: 0.06,
-    // Jokers per game
-    jokers: { reroll: 1, skip: 1, time: 1 },
-    jokerSeconds: 10,
-    // Extra points for a complete country, per level above 1 (on top of score.countryComplete)
-    levelPoints: 20,
-    // The timer bar is full at this many seconds
-    barSeconds: 30,
-  },
-
-  // Answer checking: allow `typoDistance` edits for answers with at least `typoMinLength` letters.
-  typoMinLength: 6,
-  typoDistance: 1,
-
-  // Category assignment: weight of a category that is already used in this country
-  // (1 = no preference, smaller = more variety).
-  repeatWeight: 0.25,
-
-  // Rule Stack (word game): name a word that fits all active rules.
   ruleStack: {
     lives: 3,
     maxRules: 3,              // a new rule each round; the oldest leaves when there are more
-    roundSeconds: 30,         // time per round at the start ...
-    roundSecondsStep: 1,      // ... minus this per round ...
-    roundSecondsMin: 15,      // ... but never less
-    // Difficulty = how many well-known words still fit. Starts around startTarget and
+    // Survival: time per round at the start, minus roundSecondsStep per round, but never below the minimum
+    roundSeconds: 30,
+    roundSecondsStep: 1,
+    roundSecondsMin: 15,
+    // Survival difficulty = how many well-known words still fit. Starts around startTarget and
     // shrinks by targetDecay per round, down to minTarget. Never fewer than minKnown.
     startTarget: 800,
     targetDecay: 0.72,
@@ -65,21 +33,13 @@ export const CONFIG = {
     pointsPerLetter: 2,
     speedMax: 20,
     rareBonus: 15,            // extra points for a word outside the well-known list
+
+    // Daily: the same rounds for everyone. Get through all of them to solve the daily.
+    daily: {
+      roundSeconds: 45,
+      lives: 3,
+      // Well-known words that should still fit in each round (one entry per round → 6 rounds).
+      targets: [700, 350, 180, 90, 45, 25],
+    },
   },
-
-  // Scoring
-  score: {
-    perLetter: 10,          // points per letter of the answer
-    maxLetters: 12,         // longer answers don't score more
-    speedMax: 50,           // speed bonus when answered instantly ...
-    speedWindow: 15,        // ... falling to 0 after this many seconds since the previous answer
-    countryComplete: 100,   // bonus for solving every letter
-    perSecondLeft: 3,       // daily: bonus per second left when all solved
-  },
-
-  // How many example answers to show for unsolved letters.
-  examples: 3,
-
-  // Days count from this UTC date for "Daily #N".
-  epoch: '2026-01-01',
 };

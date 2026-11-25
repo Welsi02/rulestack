@@ -1,6 +1,6 @@
 // Database viewer: counts and full answer lists for every category.
-import { ALL_CATEGORIES, CATEGORIES } from './categories.js';
-import { CONFIG } from './config.js';
+import { ALL_CATEGORIES } from './categories.js';
+import { SEMANTIC } from './rules.js';
 import { normalize } from './normalize.js';
 
 const $ = (id) => document.getElementById(id);
@@ -16,7 +16,8 @@ const fmt = (n) => n.toLocaleString('en-US');
 
 const data = {};
 const state = { cat: 'country', letter: 'A', query: '', shown: PAGE };
-const isOn = (id) => CATEGORIES.some((c) => c.id === id);
+const isOn = (id) => id in SEMANTIC; // categories Rule Stack uses ("A first name" …)
+const LOW = 5;
 
 const cats = await Promise.all(ALL_CATEGORIES.map((c) => fetch(`data/categories/${c.id}.json`).then((r) => r.json()).catch(() => null)));
 cats.forEach((json, i) => { if (json) data[ALL_CATEGORIES[i].id] = json.byLetter; });
@@ -30,14 +31,14 @@ function renderCards() {
     if (!data[c.id]) continue;
     const b = el('button', `cat-card${state.cat === c.id ? ' active' : ''}`);
     b.append(el('span', null, `${c.icon} ${c.label}`), el('b', null, fmt(total(c.id))));
-    if (!isOn(c.id)) b.append(el('span', 'off', 'switched off'));
+    if (!isOn(c.id)) b.append(el('span', 'off', 'not used'));
     b.addEventListener('click', () => select(c.id, state.letter));
     box.append(b);
   }
 }
 
 function renderHeat() {
-  $('heat-info').textContent = `Red = fewer than ${CONFIG.minAnswers} answers: this letter never gets the category. Click a number to see the answers.`;
+  $('heat-info').textContent = `Red = fewer than ${LOW} answers. Click a number to see the answers.`;
   const t = $('heat');
   t.replaceChildren();
   const head = el('tr');
@@ -46,10 +47,10 @@ function renderHeat() {
   for (const c of ALL_CATEGORIES) {
     if (!data[c.id]) continue;
     const tr = el('tr', isOn(c.id) ? '' : 'off');
-    tr.append(el('td', null, c.label + (isOn(c.id) ? '' : ' (off)')));
+    tr.append(el('td', null, c.label + (isOn(c.id) ? '' : ' (not used)')));
     for (const L of LETTERS) {
       const n = count(c.id, L);
-      const td = el('td', `num${n < CONFIG.minAnswers ? ' low' : ''}`, fmt(n));
+      const td = el('td', `num${n < LOW ? ' low' : ''}`, fmt(n));
       td.title = `${c.label} – ${L}: ${n}`;
       td.addEventListener('click', () => { select(c.id, L); $('list-title').scrollIntoView({ behavior: 'smooth' }); });
       tr.append(td);
@@ -64,7 +65,7 @@ function renderLetters() {
   box.replaceChildren();
   for (const L of LETTERS) {
     const n = count(state.cat, L);
-    const b = el('button', `${state.letter === L ? 'active' : ''}${n < CONFIG.minAnswers ? ' low' : ''}`);
+    const b = el('button', `${state.letter === L ? 'active' : ''}${n < LOW ? ' low' : ''}`);
     b.append(document.createTextNode(L), el('small', null, fmt(n)));
     b.addEventListener('click', () => select(state.cat, L));
     box.append(b);

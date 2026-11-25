@@ -1,15 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { buildUniverse, chooseNextRules, solutions, targetFor } from '../js/rules.js';
+import { chooseNextRules, solutions, targetFor, buildSequence } from '../js/rules.js';
 import { RuleStackGame } from '../js/rulestack.js';
 import { CONFIG } from '../js/config.js';
 import { seeded } from '../js/rng.js';
-import { realData } from './helpers.mjs';
+import { realUniverse } from './helpers.mjs';
 
 const cfg = CONFIG.ruleStack;
-const words = JSON.parse(readFileSync(new URL('../data/words.json', import.meta.url), 'utf8'));
-const universe = buildUniverse(words, realData(), cfg);
+const universe = realUniverse();
 const items = [...universe.values()];
 
 test('universe has real words and category names', () => {
@@ -51,7 +49,7 @@ test('difficulty target shrinks but stays above the minimum', () => {
 });
 
 test('game: correct word scores, wrong ones explain why, words only once', () => {
-  const g = new RuleStackGame(universe, cfg, seeded('g1'));
+  const g = new RuleStackGame(universe, cfg, { rand: seeded('g1') });
   g.nextRound();
   const answer = g.fits.find((it) => it.known);
   const wrong = items.find((it) => it.known && !g.rules[0].test(it, g.ctx));
@@ -67,7 +65,7 @@ test('game: correct word scores, wrong ones explain why, words only once', () =>
 });
 
 test('game: running out of time costs a life; three and it is over', () => {
-  const g = new RuleStackGame(universe, cfg, seeded('g2'));
+  const g = new RuleStackGame(universe, cfg, { rand: seeded('g2') });
   for (let i = 0; i < cfg.lives; i++) {
     g.nextRound();
     assert.equal(g.over, false);
@@ -94,4 +92,68 @@ test('examples for a meaning rule are famous members of that category', () => {
   ];
   const top = solutions(items, rules, {}).slice(0, 5).map((it) => it.n);
   for (const n of top) assert.ok(universe.get(n).catRank['first-name'] < 150, n);
+});
+
+const daily = (date) => buildSequence(items, seeded(`rulestack-daily-${date}`), cfg, cfg.daily.targets);
+
+test('daily: same rounds for everyone, always solvable, never uses your previous word', () => {
+  const keys = (seq) => seq.map((r) => r.rules.map((x) => x.key).join('+'));
+  assert.deepEqual(keys(daily('2026-11-25')), keys(daily('2026-11-25')));
+  assert.notDeepEqual(keys(daily('2026-11-25')), keys(daily('2026-11-26')));
+  for (let d = 1; d <= 30; d++) {
+    const date = `2026-12-${String(d).padStart(2, '0')}`;
+    const seq = daily(date);
+    assert.equal(seq.length, cfg.daily.targets.length);
+    seq.forEach((next, i) => {
+      assert.ok(next.rules.every((r) => !r.needsPrev), `${date} round ${i + 1}`);
+      assert.equal(new Set(next.rules.map((r) => r.group)).size, next.rules.length);
+      const known = solutions(items, next.rules, { prev: null }).filter((it) => it.known).length;
+      assert.ok(known >= cfg.minKnown, `${date} round ${i + 1}: only ${known}`);
+    });
+  }
+});
+
+/** Plays a daily: answers every round with the first well-known word, except the rounds in `skip`. */
+function playDaily(seq, skip = []) {
+  const g = new RuleStackGame(universe, cfg, { sequence: seq, lives: cfg.daily.lives, roundSeconds: cfg.daily.roundSeconds });
+  while (!g.over) {
+    g.nextRound();
+    if (skip.includes(g.round)) g.timeout();
+    else assert.equal(g.submit(g.fits.find((it) => it.known).n, 20).ok, true);
+  }
+  return g;
+}
+
+test('daily: solved after all six rounds', () => {
+  const g = playDaily(daily('2026-11-25'));
+  assert.equal(g.round, cfg.daily.targets.length);
+  assert.equal(g.won, true);
+  assert.equal(g.history.length, 6);
+  assert.ok(g.history.every((h) => h.ok && !h.examples), 'no hints for solved rounds');
+});
+
+test('daily: one missed round still finishes, three missed rounds fail', () => {
+  const one = playDaily(daily('2026-11-25'), [2]);
+  assert.equal(one.won, true);
+  assert.equal(one.history[1].examples.length, 3, 'hints for the missed round');
+  const three = playDaily(daily('2026-11-25'), [1, 2, 3]);
+  assert.equal(three.over, true);
+  assert.equal(three.won, false);
+  assert.equal(three.round, 3);
+});
+
+test('daily: a saved game continues where it stopped', () => {
+  const seq = daily('2026-11-27');
+  const g = new RuleStackGame(universe, cfg, { sequence: seq, lives: 3, roundSeconds: 45 });
+  g.nextRound();
+  const w = g.fits.find((it) => it.known).n;
+  g.submit(w, 30);
+  g.nextRound();
+  const snap = JSON.parse(JSON.stringify(g.snapshot()));
+  const h = new RuleStackGame(universe, cfg, { sequence: seq, lives: 3, roundSeconds: 45 });
+  h.restore(snap);
+  assert.equal(h.round, 2);
+  assert.equal(h.score, g.score);
+  assert.deepEqual(h.ruleTexts(), g.ruleTexts());
+  assert.equal(h.submit(w, 30).reason, 'used');
 });
