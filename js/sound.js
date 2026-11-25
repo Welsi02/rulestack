@@ -10,9 +10,19 @@ function audio() {
     if (!AC) return null;
     ctx = new AC();
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  // Browsers pause audio in background tabs, after locking the phone ('suspended' / 'interrupted' on Safari).
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});
   return ctx;
 }
+
+// Wake the audio up on every tap or key press and when the tab comes back – browsers only allow
+// starting sound right after the player did something.
+function wake() { if (!muted) audio(); }
+for (const type of ['pointerdown', 'keydown', 'touchend']) addEventListener(type, wake, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); });
+
+/** For checking in the browser console. */
+export function audioState() { return ctx?.state ?? 'not started'; }
 
 /** One note: frequency (Hz), start offset and length (seconds), optional slide to another frequency. */
 function note(freq, { at = 0, dur = 0.12, type = 'sine', vol = 0.12, to = null } = {}) {
