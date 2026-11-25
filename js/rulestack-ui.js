@@ -38,6 +38,7 @@ export function dailySequence(universe, dateStr) {
 }
 
 export function dailyState(today) {
+  if (!CONFIG.saveStats) return 'new';
   if (load(`daily.${today}`)) return 'done';
   if (load(`daily-progress.${today}`)) return 'running';
   return 'new';
@@ -49,7 +50,9 @@ export function initGame(helpers) {
   $('rs-start').addEventListener('click', startGame);
   $('rs-home').addEventListener('click', () => { stop(); ui.onHome(); });
   $('rs-again').addEventListener('click', () => openSurvival());
+  $('rs-daily-again').addEventListener('click', () => openDaily());
   $('rs-quit').addEventListener('click', quit);
+  $('rs-skip').addEventListener('click', skip);
   $('rs-end').addEventListener('click', () => {
     if (confirm(mode === 'daily' ? 'Give up today’s daily? It counts as played.' : 'End this run?')) endGame();
   });
@@ -93,12 +96,12 @@ export function openDaily() {
   const today = ui.today;
   const number = dayNumber(today);
   $('rs-label').textContent = `Daily #${number}`;
-  const done = load(`daily.${today}`);
+  const done = CONFIG.saveStats && load(`daily.${today}`);
   if (done) {
     ui.show('game');
     return showOver(done);
   }
-  const progress = load(`daily-progress.${today}`);
+  const progress = CONFIG.saveStats && load(`daily-progress.${today}`);
   if (progress) return resumeDaily(progress);
 
   resetHud(cfg.daily.lives, cfg.daily.roundSeconds);
@@ -120,7 +123,7 @@ export function openSurvival() {
   $('rs-label').textContent = 'Survival';
   resetHud(cfg.lives, cfg.roundSeconds);
   $('rs-intro-title').textContent = '⏱️ Survival';
-  const best = load('stats.survival', {}).best;
+  const best = CONFIG.saveStats && load('stats.survival', {}).best;
   fillIntro([
     'Endless rounds. Each round one new rule joins; with three rules the oldest one leaves.',
     `${cfg.roundSeconds} seconds per round at first – it gets shorter, and the rules get tougher.`,
@@ -200,7 +203,7 @@ function startRoundUi(fresh) {
 }
 
 function saveProgress() {
-  if (mode !== 'daily' || !game) return;
+  if (mode !== 'daily' || !game || !CONFIG.saveStats) return;
   save(`daily-progress.${ui.today}`, { snap: game.snapshot(), endsAt: clock?.endsAt ?? null });
 }
 
@@ -273,12 +276,24 @@ function tick() {
   if (!clock || clock.stopped || !game) return;
   setTimerDisplay(clock.left(), clock.ms);
   if (clock.left() > 0) return;
+  loseRound(false);
+}
+
+/** "Next": nothing comes to mind – skip the round for a heart. */
+function skip() {
+  if (!game || game.over || game.resolved || !clock || clock.stopped) return;
+  if (game.lives === 1 && !confirm('This is your last heart – skipping ends the game. Skip anyway?')) return;
+  loseRound(true);
+}
+
+function loseRound(skipped) {
   clearInterval(timer);
   clock.stop();
-  game.timeout();
+  game.timeout(skipped);
   addLog(game.history.at(-1), $('rs-log'), true);
   renderHud();
-  if (!game.over) ui.toast(`Time's up! ${game.lives} ${game.lives === 1 ? 'heart' : 'hearts'} left`, 1600);
+  const left = `${game.lives} ${game.lives === 1 ? 'heart' : 'hearts'} left`;
+  if (!game.over) ui.toast(skipped ? `Skipped · ${left}` : `Time's up! ${left}`, 1600);
   afterRound();
 }
 
@@ -311,7 +326,7 @@ function addLog(entry, list, prepend) {
   const li = el('li', `${entry.ok ? '' : 'fail'} fresh`);
   const top = el('div', 'top');
   top.append(
-    el('span', null, entry.ok ? `✓ ${entry.word}${entry.rare ? ' ✨' : ''}` : '✗ Time’s up'),
+    el('span', null, entry.ok ? `✓ ${entry.word}${entry.rare ? ' ✨' : ''}` : entry.skipped ? '✗ Skipped' : '✗ Time’s up'),
     el('span', null, entry.ok ? `+${entry.points}` : `Round ${entry.round}`),
   );
   li.append(top);
@@ -335,15 +350,17 @@ function endGame() {
       mode: 'daily', date: today, number: dayNumber(today), won: game.won, score: game.score,
       words: game.words, rounds: game.history.map((h) => h.ok), total: game.maxRounds, history: game.history,
     };
-    save(`daily.${today}`, result);
-    remove(`daily-progress.${today}`);
-    recordDailyPlayed(today);
-    recordDaily(result);
+    if (CONFIG.saveStats) {
+      save(`daily.${today}`, result);
+      remove(`daily-progress.${today}`);
+      recordDailyPlayed(today);
+      recordDaily(result);
+    }
     return showOver(result);
   }
   const result = { mode: 'survival', score: game.score, words: game.words, round: game.round, history: game.history };
-  const prevBest = load('stats.survival', {}).best ?? 0;
-  const isBest = recordSurvival(result);
+  const prevBest = (CONFIG.saveStats && load('stats.survival', {}).best) || 0;
+  const isBest = CONFIG.saveStats && recordSurvival(result);
   showOver(result, isBest, prevBest);
 }
 
@@ -358,13 +375,15 @@ function showOver(result, isBest = false, prevBest = 0) {
     $('rs-over-label').textContent = `Daily #${result.number}`;
     $('rs-over-title').textContent = result.won ? '✅ Solved!' : '❌ Not this time';
     $('rs-summary').textContent = `${solved} of ${result.total} rounds · ${result.words} ${result.words === 1 ? 'word' : 'words'}`;
-    const streak = currentStreak(ui.today);
+    const streak = CONFIG.saveStats ? currentStreak(ui.today) : 0;
     $('rs-streak').textContent = streak ? `🔥 ${streak}` : '';
     const padded = { ...result, rounds: [...result.rounds, ...Array(Math.max(0, result.total - result.rounds.length)).fill(false)] };
     $('rs-share-preview').textContent = dailyShareText(padded, streak);
     $('rs-again').textContent = 'Play survival';
+    $('rs-daily-again').hidden = CONFIG.saveStats;
     const ms = Date.parse(`${new Date(Date.now() + 86400000).toISOString().slice(0, 10)}T00:00:00Z`) - Date.now();
-    $('rs-next-daily').textContent = `Next daily in ${Math.floor(ms / 3600000)} h ${Math.floor((ms % 3600000) / 60000)} min`;
+    $('rs-next-daily').textContent = '';
+    if (CONFIG.saveStats) $('rs-next-daily').textContent = `Next daily in ${Math.floor(ms / 3600000)} h ${Math.floor((ms % 3600000) / 60000)} min`;
     $('rs-lives').textContent = '';
     $('rs-progress').textContent = progressDots(result.history, result.total);
   } else {
@@ -375,6 +394,7 @@ function showOver(result, isBest = false, prevBest = 0) {
     $('rs-streak').textContent = '';
     $('rs-share-preview').textContent = survivalShareText(result);
     $('rs-again').textContent = 'Play again';
+    $('rs-daily-again').hidden = true;
     $('rs-next-daily').textContent = '';
   }
   const list = $('rs-log-final');

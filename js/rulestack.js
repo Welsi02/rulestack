@@ -100,13 +100,16 @@ export class RuleStackGame {
     return { ok: true, points, item, rare };
   }
 
-  /** Time is up: lose a life. Examples are only kept for rounds you didn't solve. */
-  timeout() {
+  /** Time is up (or the player skipped with "Next"): lose a life. Examples are only kept for rounds you didn't solve. */
+  timeout(skipped = false) {
     if (this.resolved) return;
     this.lives--;
     this.resolved = true;
-    this.history.push({ round: this.round, rules: this.ruleTexts(), ok: false, possible: this.fits.length, examples: this.examples() });
+    this.history.push({ round: this.round, rules: this.ruleTexts(), ok: false, skipped, possible: this.fits.length, examples: this.examples() });
   }
+
+  /** Nothing comes to mind: give up this round for a life. */
+  skip() { this.timeout(true); }
 
   ruleTexts() { return this.rules.map((r) => ruleText(r, this.ctx)); }
 

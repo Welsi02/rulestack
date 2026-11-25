@@ -322,6 +322,8 @@ kbd { font: inherit; font-size: .85em; border: 1px solid var(--line); border-bot
 .rs-word { font-size: .8rem; color: var(--muted); min-height: 1.1em; }
 .rs-word.yes { color: var(--ok); }
 .rs-msg { text-align: center; font-weight: 600; }
+.rs-skip { display: block; margin: 0 auto; width: auto; padding: 8px 18px; }
+.rs-skip small { color: var(--muted); font-weight: 500; margin-left: 4px; }
 .rs-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .rs-log li { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font-size: .9rem; display: flex; flex-direction: column; gap: 2px; }
 .rs-log li.fail { border-color: var(--bad-soft); background: var(--bad-soft); }

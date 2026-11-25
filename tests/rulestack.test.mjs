@@ -157,3 +157,13 @@ test('daily: a saved game continues where it stopped', () => {
   assert.deepEqual(h.ruleTexts(), g.ruleTexts());
   assert.equal(h.submit(w, 30).reason, 'used');
 });
+
+test('"Next" skips the round for a heart and shows hints', () => {
+  const g = new RuleStackGame(universe, cfg, { rand: seeded('skip') });
+  g.nextRound();
+  g.skip();
+  assert.equal(g.lives, cfg.lives - 1);
+  assert.equal(g.history[0].skipped, true);
+  assert.equal(g.history[0].examples.length, 3);
+  assert.equal(g.submit(g.fits[0].n, 10).reason, 'closed');
+});

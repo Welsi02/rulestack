@@ -5,6 +5,10 @@ export const CONFIG = {
   // Daily puzzles are numbered from this UTC date ("Rule Stack #1").
   epoch: '2026-11-25',
 
+  // false = nothing is remembered between visits: no statistics, streak or highscore, and the
+  // daily can be played again and again (handy while testing). Set to true to save them.
+  saveStats: false,
+
   // Categories that are switched off (ids from js/categories.js). Only affects the database page.
   disabledCategories: ['dog-breed'],
 

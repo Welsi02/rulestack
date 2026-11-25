@@ -44,10 +44,11 @@ async function loadUniverse() {
 function renderHome() {
   const d = CONFIG.ruleStack.daily;
   $('home-daily-label').textContent = `Daily #${dayNumber(today)}`;
-  $('home-streak').textContent = `🔥 ${currentStreak(today)}`;
+  $('home-streak').textContent = CONFIG.saveStats ? `🔥 ${currentStreak(today)}` : '';
+  $('btn-stats').hidden = !CONFIG.saveStats;
   $('home-daily-info').textContent = `${d.targets.length} rounds · ${d.roundSeconds} s each · the same puzzle for everyone.`;
   $('btn-daily').textContent = { done: "See today's result", running: 'Continue daily', new: 'Play daily' }[dailyState(today)];
-  const best = loadStats().survival.best;
+  const best = CONFIG.saveStats && loadStats().survival.best;
   $('home-best').textContent = best ? `🏆 ${best}` : '';
   show('home');
 }
