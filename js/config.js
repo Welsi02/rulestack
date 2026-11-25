@@ -42,8 +42,8 @@ export const CONFIG = {
     daily: {
       roundSeconds: 45,
       lives: 3,
-      // Well-known words that should still fit in each round (one entry per round → 6 rounds).
-      targets: [700, 350, 180, 90, 45, 25],
+      // Well-known words that should still fit in each round (one entry per round → 10 rounds).
+      targets: [700, 450, 300, 200, 140, 100, 70, 50, 35, 25],
     },
   },
 };

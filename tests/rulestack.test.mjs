@@ -124,11 +124,11 @@ function playDaily(seq, skip = []) {
   return g;
 }
 
-test('daily: solved after all six rounds', () => {
+test('daily: solved after all rounds', () => {
   const g = playDaily(daily('2026-11-25'));
   assert.equal(g.round, cfg.daily.targets.length);
   assert.equal(g.won, true);
-  assert.equal(g.history.length, 6);
+  assert.equal(g.history.length, cfg.daily.targets.length);
   assert.ok(g.history.every((h) => h.ok && !h.examples), 'no hints for solved rounds');
 });
 

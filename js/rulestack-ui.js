@@ -1,4 +1,4 @@
-// Game screen for both modes: Daily (fixed 6 rounds, same for everyone) and Survival (endless).
+// Game screen for both modes: Daily (fixed 10 rounds, same for everyone) and Survival (endless).
 import { CONFIG } from './config.js';
 import { Clock } from './clock.js';
 import { ruleText, ruleKind, KIND_LABEL, buildSequence } from './rules.js';

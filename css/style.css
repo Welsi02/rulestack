@@ -158,7 +158,7 @@ kbd { font: inherit; font-size: .85em; border: 1px solid var(--line); border-bot
 .heart.pop { animation: heartLost .6s ease-out; }
 @keyframes heartLost { 0% { transform: scale(1.4); color: var(--bad); } 100% { transform: scale(1); } }
 .dots { display: flex; gap: 4px; }
-.dot { width: 18px; height: 8px; border-radius: 99px; background: var(--line); }
+.dot { width: 14px; height: 8px; border-radius: 99px; background: var(--line); }
 .dot.ok { background: var(--ok); }
 .dot.bad { background: var(--bad); }
 .dot.now { background: var(--ink); }
@@ -295,7 +295,7 @@ kbd { font: inherit; font-size: .85em; border: 1px solid var(--line); border-bot
 .result-title { font-family: var(--display); font-size: 1.7rem; font-weight: 700; letter-spacing: -.02em; }
 .result-score { font-family: var(--display); font-size: 3.4rem; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
 .result-score small { font-size: 1rem; color: var(--muted); letter-spacing: 0; }
-.result-head .dots .dot { width: 30px; height: 10px; }
+.result-head .dots .dot { width: 24px; height: 10px; }
 .new-best { font-family: var(--display); font-weight: 700; color: var(--warn); }
 .challenge { display: flex; flex-direction: column; gap: 8px; }
 .challenge .eyebrow { text-align: center; }

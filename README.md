@@ -1,7 +1,7 @@
 # Rule Stack
 
 A word game: name one word that fits every rule. Each round a new rule joins.
-Daily (6 rounds, the same for everyone) and Survival (endless).
+Daily (10 rounds, the same for everyone) and Survival (endless).
 
 ## Start the game
 
