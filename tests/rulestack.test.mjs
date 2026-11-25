@@ -181,3 +181,9 @@ test('share: the challenge is the toughest round you solved', async () => {
   const text = dailyShareText({ number: 3, won: true, score: 120, rounds: [true, true, false, true], history }, 0);
   assert.match(text, /^Rule Stack #3 ✅ · 120 pts\n🟩🟩🟥🟩\n\nMy toughest round – can you find a word\?\n🟪 An animal\n🟦 Contains the letter “G”$/);
 });
+
+test('everyday jobs count as a job', () => {
+  for (const w of ['assistant', 'athlete', 'author', 'attorney', 'physician', 'developer', 'trainer', 'teacher', 'nurse', 'supervisor']) {
+    assert.ok(universe.get(w)?.cats?.includes('job'), w);
+  }
+});

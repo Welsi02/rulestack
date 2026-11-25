@@ -6,6 +6,7 @@ import { RuleStackGame } from './rulestack.js';
 import { seeded } from './rng.js';
 import { load, save, remove, currentStreak, recordDailyPlayed, recordDaily, recordSurvival } from './storage.js';
 import { dailyShareText, survivalShareText, shareResult, toughestRound } from './share.js';
+import { sound, isMuted, setMuted } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -55,12 +56,23 @@ function heart(lost, pop) {
   return s;
 }
 
-/** One rule as a row of the card: coloured kind label, text, check circle. */
+const KIND_SYMBOL = { meaning: '✦', letters: 'Aa', length: '↔' };
+
+/** One rule as a row of the card: coloured kind symbol, text, check circle. */
 function ruleRow(text, kind, extra = '') {
   const li = el('li', `rule k-${kind} ${extra}`.trim());
-  const txt = el('span', 'txt', text);
-  li.append(el('span', 'kind', KIND_LABEL[kind] ?? ''), txt, el('span', 'state', '✓'));
+  const badge = el('span', 'kind', KIND_SYMBOL[kind] ?? '');
+  badge.title = KIND_LABEL[kind] ?? '';
+  li.append(badge, el('span', 'txt', text), el('span', 'state', '✓'));
   return li;
+}
+
+const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/>';
+function renderSoundButtons() {
+  document.querySelectorAll('[data-sound]').forEach((b) => {
+    b.innerHTML = SPEAKER + (isMuted() ? '<path d="m22 9-6 6M16 9l6 6"/></svg>' : '<path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>');
+    b.setAttribute('aria-pressed', String(!isMuted()));
+  });
 }
 
 /** Progress of a daily as little bars: solved green, missed red, current round dark. */
@@ -78,10 +90,18 @@ export function initGame(helpers) {
   ui = helpers;
   $('rs-start').addEventListener('click', startGame);
   $('rs-home').addEventListener('click', () => { stop(); ui.onHome(); });
-  $('rs-again').addEventListener('click', () => openSurvival());
-  $('rs-daily-again').addEventListener('click', () => openDaily());
+  // "Play again" replays the same mode; the daily can only be replayed while statistics aren't saved.
+  $('rs-again').addEventListener('click', () => (mode === 'daily' && !CONFIG.saveStats ? openDaily() : openSurvival()));
+  $('rs-alt').addEventListener('click', () => openSurvival());
   $('rs-quit').addEventListener('click', quit);
   $('rs-skip').addEventListener('click', skip);
+  $('rs-go').addEventListener('click', () => { submit(); $('rs-input').focus({ preventScroll: true }); });
+  document.querySelectorAll('[data-sound]').forEach((b) => b.addEventListener('click', () => {
+    setMuted(!isMuted());
+    renderSoundButtons();
+    if (!isMuted()) sound.check(3);
+  }));
+  renderSoundButtons();
   $('rs-end').addEventListener('click', () => {
     if (confirm(mode === 'daily' ? 'Give up today’s daily? It counts as played.' : 'End this run?')) endGame();
   });
@@ -221,6 +241,9 @@ function nextRound() {
 
 function startRoundUi(fresh) {
   $('rs-stack').classList.remove('win', 'lose');
+  if (fresh) sound.newRule();
+  lastOkCount = 0;
+  lastTickSecond = null;
   renderRules(fresh);
   renderHud();
   const input = $('rs-input');
@@ -251,6 +274,9 @@ function renderRules(fresh) {
   }
 }
 
+let lastOkCount = 0;
+let lastTickSecond = null;
+
 const liveRows = () => [...$('rs-rules').querySelectorAll('.rule:not(.dropped)')];
 
 function liveCheck() {
@@ -260,6 +286,9 @@ function liveCheck() {
     li.classList.toggle('ok', res.rules[i]);
     li.classList.remove('bad');
   });
+  const okCount = res.rules.filter(Boolean).length;
+  if (okCount > lastOkCount) sound.check(okCount);
+  lastOkCount = okCount;
   const w = $('rs-word');
   w.className = 'rs-word';
   if (!res.n) w.textContent = '';
@@ -284,6 +313,7 @@ function submit() {
     void pill.offsetWidth;
     pill.classList.add('bump');
     navigator.vibrate?.(30);
+    sound.ok(res.rare);
     addLog(game.history.at(-1), $('rs-log'), true);
     renderHud();
     ui.toast(`+${res.points}${res.rare ? ' · rare word ✨' : ''}`, 1200);
@@ -291,6 +321,7 @@ function submit() {
     return;
   }
   if (res.reason === 'empty' || res.reason === 'closed') return;
+  sound.bad();
   if (res.reason === 'rules') {
     const rows = liveRows();
     res.failed.forEach((i) => rows[i]?.classList.add('bad'));
@@ -308,6 +339,9 @@ function submit() {
 function tick() {
   if (!clock || clock.stopped || !game) return;
   setTimerDisplay(clock.left(), clock.ms);
+  const sec = Math.ceil(clock.left() / 1000);
+  if (sec <= 5 && sec > 0 && sec !== lastTickSecond) sound.tick();
+  lastTickSecond = sec;
   if (clock.left() > 0) return;
   loseRound(false);
 }
@@ -326,6 +360,7 @@ function loseRound(skipped) {
   $('rs-input').readOnly = true;
   $('rs-stack').classList.add('lose');
   navigator.vibrate?.([40, 60, 40]);
+  sound.lose();
   addLog(game.history.at(-1), $('rs-log'), true);
   renderHud(true);
   const left = `${game.lives} ${game.lives === 1 ? 'heart' : 'hearts'} left`;
@@ -363,11 +398,6 @@ function renderHud(lostHeart = false) {
   $('rs-fits').textContent = `${game.knownFits} word${game.knownFits === 1 ? '' : 's'} fit`;
 }
 
-function ruleChips(entry) {
-  const box = el('div', 'chips');
-  (entry.rules ?? []).forEach((r, i) => box.append(el('span', `chip k-${entry.kinds?.[i] ?? 'letters'}`, r)));
-  return box;
-}
 
 /** One line in the round log. Example answers only for rounds you didn't solve. */
 function addLog(entry, list, prepend) {
@@ -377,7 +407,7 @@ function addLog(entry, list, prepend) {
     el('span', entry.ok ? 'w' : null, entry.ok ? `✓ ${entry.word}${entry.rare ? ' ✨' : ''}` : entry.skipped ? '✗ Skipped' : '✗ Time’s up'),
     el('span', null, entry.ok ? `+${entry.points}` : `Round ${entry.round}`),
   );
-  li.append(top, ruleChips(entry));
+  li.append(top, el('div', 'rules-line', (entry.rules ?? []).join(' · ')));
   if (!entry.ok) {
     const ex = el('div', 'ex', `${entry.possible} words would have fitted${entry.examples?.length ? ', e.g. ' : ''}`);
     if (entry.examples?.length) ex.append(el('b', null, entry.examples.join(', ')));
@@ -461,13 +491,13 @@ function showOver(result, isBest = false, prevBest = 0, fresh = false) {
     $('rs-streak').textContent = streak ? `🔥 ${streak}` : '';
     const padded = { ...result, rounds: [...result.rounds, ...Array(Math.max(0, result.total - result.rounds.length)).fill(false)] };
     $('rs-share-preview').textContent = dailyShareText(padded, streak);
-    $('rs-again').textContent = 'Play survival';
-    $('rs-daily-again').hidden = CONFIG.saveStats;
+    $('rs-again').textContent = CONFIG.saveStats ? 'Play survival' : 'Play again';
+    $('rs-alt').hidden = CONFIG.saveStats;
     const ms = Date.parse(`${new Date(Date.now() + 86400000).toISOString().slice(0, 10)}T00:00:00Z`) - Date.now();
     $('rs-next-daily').textContent = CONFIG.saveStats ? `Next daily in ${Math.floor(ms / 3600000)} h ${Math.floor((ms % 3600000) / 60000)} min` : '';
     $('rs-lives').replaceChildren();
     $('rs-progress').replaceChildren();
-    if (fresh && result.won) confetti();
+    if (fresh && result.won) { confetti(); sound.win(); } else if (fresh) sound.over();
   } else {
     overDots.replaceChildren();
     $('rs-over-label').textContent = 'Survival · Game over';
@@ -477,11 +507,10 @@ function showOver(result, isBest = false, prevBest = 0, fresh = false) {
     $('rs-streak').textContent = '';
     $('rs-share-preview').textContent = survivalShareText(result);
     $('rs-again').textContent = 'Play again';
-    $('rs-daily-again').hidden = true;
+    $('rs-alt').hidden = true;
     $('rs-next-daily').textContent = '';
-    if (fresh && isBest) confetti();
+    if (fresh && isBest) { confetti(); sound.win(); } else if (fresh) sound.over();
   }
-  $('rs-share').textContent = 'Challenge your friends';
   showChallenge(result.history);
   const list = $('rs-log-final');
   list.replaceChildren();

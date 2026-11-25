@@ -21,11 +21,12 @@
     <!-- Home -->
     <section id="screen-home" class="screen" hidden>
       <div class="home-tools">
+        <button class="icon-btn sound-btn" data-sound aria-label="Sound on/off" title="Sound on/off"></button>
         <button class="icon-btn" id="btn-help" aria-label="How to play" title="How to play">?</button>
         <button class="icon-btn" id="btn-stats" aria-label="Statistics" title="Statistics">📊</button>
       </div>
       <header class="home-head">
-        <img class="logo" src="img/logo.svg" alt="" width="76" height="76">
+        <picture><source srcset="img/logo-dark.svg" media="(prefers-color-scheme: dark)"><img class="logo" src="img/logo.svg" alt="" width="76" height="76"></picture>
         <h1>Rule Stack</h1>
         <p class="tagline">One word. More and more rules.</p>
       </header>
@@ -63,7 +64,10 @@
     <section id="screen-game" class="screen" hidden>
       <div class="hud">
         <div class="game-top">
-          <button class="icon-btn" id="rs-quit" aria-label="Back to menu">✕</button>
+          <div class="top-left">
+            <button class="icon-btn" id="rs-quit" aria-label="Back to menu">✕</button>
+            <button class="icon-btn sound-btn" data-sound aria-label="Sound on/off" title="Sound on/off"></button>
+          </div>
           <div class="game-title"><span id="rs-label">Rule Stack</span></div>
           <div class="score-pill"><span id="rs-score">0</span> pts</div>
         </div>
@@ -79,7 +83,7 @@
       </div>
 
       <div id="rs-intro" class="intro">
-        <img class="logo" src="img/logo.svg" alt="" width="64" height="64">
+        <picture><source srcset="img/logo-dark.svg" media="(prefers-color-scheme: dark)"><img class="logo" src="img/logo.svg" alt="" width="64" height="64"></picture>
         <div class="ready-title" id="rs-intro-title"></div>
         <ul id="rs-intro-list"></ul>
         <p class="best" id="rs-intro-best"></p>
@@ -88,12 +92,18 @@
 
       <div id="rs-play" hidden>
         <div class="stack" id="rs-stack"><ol class="rules" id="rs-rules"></ol></div>
-        <div class="rs-input-wrap" id="rs-input-wrap">
-          <input id="rs-input" type="text" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" enterkeyhint="go" placeholder="Type a word…" aria-label="Your word">
-          <div class="rs-word" id="rs-word"></div>
+        <div class="answer-zone">
+          <div class="answer" id="rs-input-wrap">
+            <input id="rs-input" type="text" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" enterkeyhint="go" placeholder="Your word…" aria-label="Your word">
+            <button class="go" id="rs-go" aria-label="Submit word">→</button>
+          </div>
+          <div class="answer-meta">
+            <span class="rs-word" id="rs-word"></span>
+            <button class="skip" id="rs-skip">Next <span>−1 ♥</span></button>
+          </div>
+          <div class="hint rs-msg" id="rs-msg" aria-live="polite"></div>
         </div>
-        <div class="hint rs-msg" id="rs-msg" aria-live="polite"></div>
-        <button class="btn rs-skip" id="rs-skip">Next → <small>costs a ❤️</small></button>
+        <div class="eyebrow log-head">Earlier rounds</div>
         <ol class="rs-log" id="rs-log"></ol>
         <button class="btn ghost" id="rs-end">End run</button>
       </div>
@@ -106,22 +116,20 @@
           <div class="dots" id="rs-over-dots"></div>
           <div class="new-best" id="rs-newbest" hidden>🏆 New highscore!</div>
           <div class="muted" id="rs-summary"></div>
+          <div class="streak big" id="rs-streak"></div>
         </div>
         <section class="challenge" id="rs-challenge" hidden>
           <div class="eyebrow" id="rs-challenge-label">Your toughest round</div>
           <div class="stack"><ol class="rules" id="rs-challenge-rules"></ol></div>
           <p class="found" id="rs-challenge-found"></p>
         </section>
-        <div class="share-row">
-          <button class="btn primary" id="rs-share">Share result</button>
-          <div class="streak big" id="rs-streak"></div>
-        </div>
-        <pre class="share-preview" id="rs-share-preview"></pre>
         <div class="result-actions">
-          <button class="btn" id="rs-daily-again" hidden>Play daily again</button>
-          <button class="btn" id="rs-again">Play survival</button>
+          <button class="btn primary" id="rs-again">Play again</button>
+          <button class="btn" id="rs-share">Challenge your friends</button>
+          <button class="btn ghost" id="rs-alt" hidden>Play survival</button>
           <button class="btn ghost" id="rs-home">Back to menu</button>
         </div>
+        <pre class="share-preview" id="rs-share-preview" hidden></pre>
         <p class="muted center" id="rs-next-daily"></p>
         <div class="eyebrow">Your rounds</div>
         <ol class="rs-log" id="rs-log-final"></ol>
@@ -140,11 +148,12 @@
         <div class="tut-step">1</div>
         <p>Type <b>one word</b> that fits <b>every rule</b> and press <kbd>Enter</kbd>. Rules light up green while you type.</p>
         <div class="stack"><ol class="rules">
-          <li class="rule k-letters ok"><span class="kind">Letters</span><span class="txt">Contains the letter “B”</span><span class="state">✓</span></li>
-          <li class="rule k-meaning ok"><span class="kind">Meaning</span><span class="txt">An animal</span><span class="state">✓</span></li>
-          <li class="rule k-length"><span class="kind">Length</span><span class="txt">At least 7 letters <span class="new">NEW</span></span><span class="state">✓</span></li>
+          <li class="rule k-letters ok"><span class="kind" title="Letters">Aa</span><span class="txt">Contains the letter “B”</span><span class="state">✓</span></li>
+          <li class="rule k-meaning ok"><span class="kind" title="Meaning">✦</span><span class="txt">An animal</span><span class="state">✓</span></li>
+          <li class="rule k-length"><span class="kind" title="Length">↔</span><span class="txt">At least 7 letters <span class="new">NEW</span></span><span class="state">✓</span></li>
         </ol></div>
-        <div class="rs-input-wrap"><input value="rabbit" readonly tabindex="-1" aria-label="Example"><div class="rs-word yes">real word ✓</div></div>
+        <div class="answer-zone demo"><div class="answer"><input value="rabbit" readonly tabindex="-1" aria-label="Example"><span class="go">→</span></div>
+        <div class="answer-meta"><span class="rs-word yes">real word ✓</span></div></div>
         <p class="muted">“rabbit” fits rules 1 and 2, but has only 6 letters – “buffalo” would work.</p>
       </div>
 
@@ -161,6 +170,7 @@
       <div class="card tut">
         <div class="tut-step">❤️</div>
         <p>When the time runs out you lose a heart and see a few words that would have fitted. Nothing comes to mind? Press <b>Next</b> to skip the round – that costs a heart too. Three hearts and you're out.</p>
+        <p class="muted">Colours show what a rule is about: <b class="k-meaning-t">✦ meaning</b>, <b class="k-letters-t">Aa letters</b>, <b class="k-length-t">↔ length</b>.</p>
       </div>
 
       <div class="card tut">

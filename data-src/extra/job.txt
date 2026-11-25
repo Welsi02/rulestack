@@ -1,9 +1,11 @@
 # Curated extra answers (merged with the downloaded data). One per line: Name | alternative | ...
 Teacher
-Doctor | Physician
+Doctor
+Physician
 Nurse
 Engineer
-Lawyer | Attorney
+Lawyer
+Attorney
 Accountant
 Architect
 Artist
@@ -37,8 +39,11 @@ Photographer
 Pilot
 Plumber
 Police Officer | Policeman | Policewoman
-Postman | Mail Carrier | Postal Worker
-Programmer | Developer | Software Developer
+Postman | Postal Worker
+Mail Carrier
+Programmer
+Developer
+Software Developer
 Psychologist
 Receptionist
 Sailor
@@ -53,7 +58,8 @@ Translator
 Veterinarian | Vet
 Waiter
 Waitress
-Writer | Author
+Writer
+Author
 Zookeeper
 Zoologist
 Astronaut
@@ -69,7 +75,8 @@ Detective
 Economist
 Editor
 Geologist
-Guard | Security Guard
+Guard
+Security Guard
 Interpreter
 Investor
 Illustrator
@@ -103,7 +110,8 @@ Roofer
 Salesperson | Salesman | Saleswoman
 Sculptor
 Shepherd
-Shoemaker | Cobbler
+Shoemaker
+Cobbler
 Surveyor
 Technician
 Therapist
@@ -122,7 +130,8 @@ Weaver
 Web Designer
 Woodcutter
 Xylophonist
-X-ray Technician | Radiographer
+X-ray Technician
+Radiographer
 Yoga Instructor | Yoga Teacher
 Youth Worker
 Zumba Instructor
@@ -130,8 +139,6 @@ Gamekeeper
 Glazier
 Goldsmith
 Graphic Designer
-Economist
-Electrician
 Estate Agent
 Event Planner
 Engraver
@@ -142,7 +149,8 @@ Neurologist
 Mayor
 Midwife
 Magician
-Mason | Stonemason
+Mason
+Stonemason
 Ophthalmologist
 Organist
 Orthodontist
@@ -171,7 +179,6 @@ Fitness Trainer
 Guitarist
 Analyst
 Auctioneer
-Author
 Acrobat
 Lecturer
 Lumberjack
@@ -187,3 +194,64 @@ Quarry Worker
 Quartermaster
 Zoning Officer
 Zinc Worker
+# Everyday jobs that are also common English words (otherwise they sit too far down the list to count)
+Assistant
+Attendant
+Flight attendant
+Agent
+Advisor | Adviser
+Aide
+Buyer
+Cameraman
+Captain
+Caretaker
+Caterer
+Chancellor
+Chaplain
+Clown
+Commentator
+Constable
+Contractor
+Cop
+Coroner
+Counselor | Counsellor
+Dealer
+Deacon
+Decorator
+Deputy
+Dishwasher
+Executive
+Filmmaker
+Gymnast
+Headmaster
+Instructor
+Interviewer
+Magistrate
+Mailman | Mail carrier
+Marine
+Marshal
+Messenger
+Minister
+Monk
+Negotiator
+Performer
+Planner
+Porter
+President
+Principal
+Producer
+Prosecutor
+Ranger
+Servant
+Solicitor
+Steward | Stewardess
+Stylist
+Supervisor
+Swimmer
+Teller
+Trainer
+Warden
+Watchman
+Wrestler
+
+Doorman
