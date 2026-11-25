@@ -5,6 +5,9 @@ export const CONFIG = {
   // A category is only offered for a letter if the database has at least this many answers.
   minAnswers: 5,
 
+  // Categories that are switched off (ids from js/categories.js). Remove an id to switch it back on.
+  disabledCategories: ['dog-breed'],
+
   // Country name length (letters only, spaces skipped).
   daily: { minLetters: 4, maxLetters: 10, seconds: 90 },
   survival: {

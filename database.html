@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
+  <title>Database – Country Letters</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    #app.wide { max-width: 1100px; }
+    .db h1 { margin: 4px 0 0; font-size: 1.6rem; }
+    .db a { color: var(--accent); }
+    .cat-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .cat-card { text-align: left; cursor: pointer; font: inherit; color: var(--text); background: var(--surface);
+      border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+    .cat-card.active { border-color: var(--accent); }
+    .cat-card b { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+    .cat-card span { font-size: .85rem; color: var(--muted); }
+    .cat-card .off { color: var(--bad); font-weight: 700; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
+    .heat-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.heat { border-collapse: collapse; font-size: .78rem; font-variant-numeric: tabular-nums; min-width: 760px; width: 100%; }
+    .heat th, .heat td { padding: 4px 3px; text-align: center; border-bottom: 1px solid var(--line); }
+    .heat th:first-child, .heat td:first-child { text-align: left; white-space: nowrap; padding-right: 8px; position: sticky; left: 0; background: var(--surface); }
+    .heat td.low { color: var(--bad); font-weight: 700; }
+    .heat tr.off td { opacity: .45; }
+    .heat td.num { cursor: pointer; border-radius: 4px; }
+    .heat td.num:hover { outline: 1.5px solid var(--accent); }
+    .letters { display: flex; flex-wrap: wrap; gap: 4px; }
+    .letters button { font: inherit; font-weight: 700; min-width: 40px; padding: 4px 6px; border-radius: 8px; cursor: pointer;
+      border: 1px solid var(--line); background: var(--surface); color: var(--text); display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+    .letters button small { font-weight: 500; font-size: .65rem; color: var(--muted); }
+    .letters button.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .letters button.active small { color: var(--accent-text); }
+    .letters button.low small { color: var(--bad); }
+    .search { width: 100%; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+    .entries { list-style: none; margin: 0; padding: 0; columns: 3 220px; column-gap: 16px; font-size: .92rem; }
+    .entries li { break-inside: avoid; padding: 3px 0; border-bottom: 1px solid var(--line); }
+    .entries .rank { color: var(--muted); font-size: .75rem; font-variant-numeric: tabular-nums; display: inline-block; min-width: 2.6em; }
+    .entries .alt { display: block; color: var(--muted); font-size: .78rem; padding-left: 2.6em; }
+    .list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <main id="app" class="screen db wide">
+    <p><a href="./">← Back to the game</a></p>
+    <h1>Database</h1>
+    <p class="muted">All answers the game accepts. Inside each letter the most famous answers come first – the first three are the example answers after a round. Counts include alternative names that start with another letter (e.g. <i>Deutschland</i> under D), so Country has more than 250 answers.</p>
+
+    <div class="cat-cards" id="cards"></div>
+
+    <section class="card">
+      <div class="eyebrow">Answers per category and letter</div>
+      <p class="muted" id="heat-info"></p>
+      <div class="heat-wrap"><table class="heat" id="heat"></table></div>
+    </section>
+
+    <section class="card">
+      <div class="list-head">
+        <div class="eyebrow" id="list-title"></div>
+        <span class="muted" id="list-count"></span>
+      </div>
+      <div class="letters" id="letters"></div>
+      <input class="search" id="search" type="search" placeholder="Search in this category…" autocomplete="off">
+      <ul class="entries" id="entries"></ul>
+      <button class="btn" id="more" hidden>Show more</button>
+    </section>
+  </main>
+  <script type="module" src="js/database.js"></script>
+</body>
+</html>

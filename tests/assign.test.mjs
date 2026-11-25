@@ -73,3 +73,13 @@ test('reroll joker gives a different, playable category', () => {
     assert.ok(playableCategories(data.coverage, round.slots[i].letter).includes(after));
   }
 });
+
+test('switched-off categories are never assigned', () => {
+  const data = realData();
+  for (const id of CONFIG.disabledCategories) {
+    for (const country of data.countries) {
+      const slots = assignCategories(data.coverage, country.letters, seeded(`off-${country.code}`));
+      assert.ok(slots.every((s) => s.category !== id), `${country.name} got ${id}`);
+    }
+  }
+});

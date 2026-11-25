@@ -7,7 +7,7 @@ import { SurvivalGame } from './survival.js';
 import { assignCategories } from './assign.js';
 import { load, save, currentStreak, recordDailyPlayed, loadStats, recordRound, recordSurvival, resetAll } from './storage.js';
 import { pickFacts, keyFacts } from './facts.js';
-import { CATEGORIES } from './categories.js';
+import { CATEGORIES, ALL_CATEGORIES } from './categories.js';
 import { shareText, survivalShareText, shareResult } from './share.js';
 
 const $ = (id) => document.getElementById(id);
@@ -52,9 +52,10 @@ const fmtTime = (ms) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 const fmtSecs = (s) => `+${Number.isInteger(s) ? s : s.toFixed(1)} s`;
-const catLabel = (id) => data.categories[id].label;
+// Old saved results may contain a category that has been switched off since.
+const catLabel = (id) => data.categories[id]?.label ?? ALL_CATEGORIES.find((c) => c.id === id)?.label ?? id;
 const examplesFor = (category, letter) =>
-  (data.categories[category].byLetter[letter] ?? []).slice(0, CONFIG.examples).map((e) => e.name);
+  (data.categories[category]?.byLetter[letter] ?? []).slice(0, CONFIG.examples).map((e) => e.name);
 
 // ---------- home ----------
 function renderHome() {
@@ -526,7 +527,7 @@ function showSurvivalResult(result, isBest, prevBest) {
   $('result-best').hidden = !isBest;
   $('result-summary').textContent = isBest
     ? (prevBest ? `Previous best: ${prevBest.score}` : '')
-    : `Highscore: ${prevBest.score}`;
+    : prevBest ? `Highscore: ${prevBest.score}` : '';
 
   const stats = $('result-stats');
   stats.hidden = false;

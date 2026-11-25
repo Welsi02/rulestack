@@ -56,7 +56,7 @@ test('real data: common answers are accepted', () => {
     ['capital', 'Kyiv'], ['capital', 'Washington'], ['country', 'USA'], ['country', 'Turkey'], ['country', 'Deutschland'],
     ['river', 'Rhine'], ['river', 'Mississippi'], ['river', 'Amazon'], ['animal', 'Lion'], ['animal', 'hippo'],
     ['animal', 'Elephant'], ['fruit-vegetable', 'Banana'], ['fruit-vegetable', 'Aubergine'], ['element', 'Aluminum'],
-    ['element', 'Gold'], ['dog-breed', 'Golden Retriever'], ['dog-breed', 'Poodle'], ['first-name', 'Jürgen'],
+    ['element', 'Gold'], ['first-name', 'Jürgen'],
     ['first-name', 'Mary'], ['job', 'Plumber'], ['job', 'Teacher'],
   ];
   for (const [cat, word] of cases) {

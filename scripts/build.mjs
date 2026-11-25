@@ -3,7 +3,7 @@
 //   data/countries.json         playable countries with facts
 // Run: npm run data:build   (after npm run data:fetch)
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { CATEGORIES } from '../js/categories.js';
+import { ALL_CATEGORIES } from '../js/categories.js';
 import { normalize } from '../js/normalize.js';
 import { indexByLetter } from './lib-build.mjs';
 
@@ -202,7 +202,7 @@ const SOURCES = {
 
 mkdirSync(path('data/categories/'), { recursive: true });
 let totalBytes = 0;
-for (const cat of CATEGORIES) {
+for (const cat of ALL_CATEGORIES) {
   const entries = mergeSources(cat.id, ...SOURCES[cat.id]());
   const byLetter = indexByLetter(entries);
   const json = JSON.stringify({ id: cat.id, label: cat.label, byLetter });
