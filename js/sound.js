@@ -8,7 +8,7 @@ function audio() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    ctx = new AC();
+    ctx = new AC({ latencyHint: 'interactive' });
   }
   // Browsers pause audio in background tabs, after locking the phone ('suspended' / 'interrupted' on Safari).
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
@@ -24,11 +24,21 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ct
 /** For checking in the browser console. */
 export function audioState() { return ctx?.state ?? 'not started'; }
 
-/** One note: frequency (Hz), start offset and length (seconds), optional slide to another frequency. */
-function note(freq, { at = 0, dur = 0.12, type = 'sine', vol = 0.12, to = null } = {}) {
+/**
+ * One note: frequency (Hz), start offset and length (seconds), optional slide to another frequency.
+ * Only plays right away: if the audio first has to wake up and that takes long, the note is dropped
+ * instead of coming late (late sounds feel random).
+ */
+function note(freq, opts = {}) {
   if (muted) return;
   const a = audio();
   if (!a) return;
+  if (a.state === 'running') return schedule(a, freq, opts);
+  const asked = performance.now();
+  a.resume().then(() => { if (performance.now() - asked < 250) schedule(a, freq, opts); }).catch(() => {});
+}
+
+function schedule(a, freq, { at = 0, dur = 0.12, type = 'sine', vol = 0.12, to = null }) {
   const t = a.currentTime + at;
   const osc = a.createOscillator();
   const gain = a.createGain();
