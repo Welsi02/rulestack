@@ -99,11 +99,12 @@
 
       <div class="board-wrap">
         <ol id="board" class="board"></ol>
-        <div id="ready" class="ready">
-          <div class="ready-flag" id="ready-flag"></div>
-          <div class="ready-name" id="ready-name"></div>
-          <p class="muted" id="ready-info"></p>
-          <button class="btn primary" id="btn-start">Start</button>
+        <div id="ready" class="ready static">
+          <div class="ready-title" id="ready-title"></div>
+          <div class="reel" id="reel" aria-hidden="true"></div>
+          <div class="ready-name" id="ready-name" aria-live="polite"></div>
+          <div class="muted ready-info" id="ready-info"></div>
+          <button class="btn primary" id="btn-start">Spin</button>
         </div>
       </div>
 

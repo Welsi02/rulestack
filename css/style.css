@@ -264,3 +264,34 @@ kbd { font: inherit; font-size: .85em; border: 1px solid var(--line); border-bot
 .cat-bars .pct { color: var(--muted); font-variant-numeric: tabular-nums; }
 .btn.danger { color: var(--bad); }
 .facts { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+/* ---------- Country reel ---------- */
+.reel {
+  --reel-h: 60px;
+  position: relative; width: 100%; max-width: 340px; height: calc(var(--reel-h) * 3);
+  overflow: hidden; border-radius: 16px; background: var(--surface); border: 1px solid var(--line);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28%, #000 72%, transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 28%, #000 72%, transparent 100%);
+}
+.reel::after { /* highlight of the middle row */
+  content: ''; position: absolute; left: 8px; right: 8px; top: var(--reel-h); height: var(--reel-h);
+  border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent); border-radius: 10px; pointer-events: none;
+}
+.reel-strip { list-style: none; margin: 0; padding: 0; will-change: transform; }
+.reel-item {
+  height: var(--reel-h); display: flex; align-items: center; gap: 12px; padding: 0 22px;
+  font-weight: 800; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; overflow: hidden;
+}
+.reel-flag { font-size: 2rem; line-height: 1; flex: none; }
+.reel-name { overflow: hidden; text-overflow: ellipsis; font-size: 1.05rem; }
+.reel-item.hit { animation: hit .5s ease-out; }
+.reel-item.hit .reel-name { color: var(--accent); }
+@keyframes hit { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+.ready-title { font-weight: 800; font-size: 1.05rem; letter-spacing: .06em; text-transform: uppercase; }
+.ready-name { font-size: 1.5rem; font-weight: 800; letter-spacing: .12em; min-height: 1.5em; }
+.ready-name:empty { min-height: 0; }
+.ready-info { max-width: 360px; }
+.ready.quick { z-index: 4; gap: 8px; }
+.ready.quick .reel { --reel-h: 52px; }
+.board-wrap:has(.ready.quick:not([hidden])) { min-height: 280px; }

@@ -37,9 +37,11 @@ export class SurvivalGame {
     this.round = null;
   }
 
+  /** Starts the clock. The first country may already be drawn (to show it on the reel). */
   start(now = Date.now()) {
     this.clock.start(now);
-    this.nextCountry(now);
+    if (this.round) this.round.start(now);
+    else this.nextCountry(now);
   }
 
   get over() { return this.clock.started && this.clock.left() <= 0; }

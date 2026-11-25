@@ -5,6 +5,7 @@ import { Clock } from './clock.js';
 import { dailyPuzzle, dailyPool, utcDateString } from './daily.js';
 import { SurvivalGame } from './survival.js';
 import { assignCategories } from './assign.js';
+import { idleReel, spinReel } from './reel.js';
 import { load, save, currentStreak, recordDailyPlayed, loadStats, recordRound, recordSurvival, resetAll } from './storage.js';
 import { pickFacts, keyFacts } from './facts.js';
 import { CATEGORIES, ALL_CATEGORIES } from './categories.js';
@@ -122,53 +123,81 @@ function openGame(running) {
   $('key-mod').textContent = isMac ? '⌥' : 'Alt';
   $('country-banner').hidden = !isSurvival;
   $('btn-giveup').textContent = isSurvival ? 'End run' : 'Finish now';
-  $('game-flag').textContent = isSurvival ? '' : (round.country.flag ?? '');
+  $('game-flag').textContent = isSurvival || !running ? '' : (round.country.flag ?? '');
   $('game-label').textContent =
     mode === 'daily' ? `Daily #${game.puzzle.number}` : mode === 'practice' ? 'Practice' : 'Survival';
 
   const ready = $('ready');
   ready.hidden = running;
-  ready.classList.toggle('static', isSurvival);
-  if (isSurvival) {
-    const s = CONFIG.survival;
-    const best = load('survival.best');
-    $('ready-flag').textContent = '⏱️';
-    $('ready-name').textContent = 'SURVIVAL';
-    const info = $('ready-info');
-    info.replaceChildren();
-    const ul = el('ul');
-    [
-      `You start with ${s.startSeconds} seconds.`,
-      `Correct word: +${s.wordBonus} s. Complete country: +${s.countryBonus} s.`,
-      'Bonuses shrink a little every level.',
-      `Jokers (one each): 🎲 Reroll = new category for the current letter, ⏭️ Skip = skip it (no country bonus), ⏱️ +${s.jokerSeconds} s.`,
-    ].forEach((t) => ul.append(el('li', null, t)));
-    info.append(ul);
-    if (best) info.append(el('p', 'best', `Highscore: ${best.score} pts · ${best.completed} countries`));
-    $('board').replaceChildren();
-  } else {
-    $('ready-flag').textContent = round.country.flag ?? '';
-    $('ready-name').textContent = round.country.name.toUpperCase();
-    $('ready-info').textContent = `${round.slots.length} letters · ${Math.round(game.clock.ms / 1000)} seconds`;
+  ready.classList.add('static');
+  ready.classList.remove('quick');
+  $('btn-start').hidden = false;
+  $('btn-start').disabled = false;
+  $('ready-name').textContent = '';
+  const info = $('ready-info');
+  info.replaceChildren();
+  if (running) {
     renderBoard();
+  } else {
+    // The board stays empty until the reel has picked the country.
+    $('board').replaceChildren();
+    idleReel($('reel'), data.countries);
+    if (isSurvival) {
+      const s = CONFIG.survival;
+      const best = load('survival.best');
+      $('ready-title').textContent = '⏱️ Survival';
+      const ul = el('ul');
+      [
+        `You start with ${s.startSeconds} seconds.`,
+        `Correct word: +${s.wordBonus} s. Complete country: +${s.countryBonus} s.`,
+        'Bonuses shrink a little every level.',
+        `Jokers (one each): 🎲 Reroll = new category for the current letter, ⏭️ Skip = skip it (no country bonus), ⏱️ +${s.jokerSeconds} s.`,
+      ].forEach((t) => ul.append(el('li', null, t)));
+      info.append(ul);
+      if (best) info.append(el('p', 'best', `Highscore: ${best.score} pts · ${best.completed} countries`));
+      $('btn-start').textContent = 'Spin & start';
+    } else {
+      $('ready-title').textContent = mode === 'daily' ? `📅 Daily #${game.puzzle.number}` : '🎲 Practice';
+      info.textContent = `${mode === 'daily' ? "Spin to reveal today's country." : 'Spin for a random country.'} The clock (${Math.round(game.clock.ms / 1000)} s) starts when the reel stops.`;
+      $('btn-start').textContent = 'Spin';
+    }
   }
   updateHud();
   show('game');
   if (running) beginTimer();
 }
 
-$('btn-start').addEventListener('click', () => {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+$('btn-start').addEventListener('click', async () => {
+  if (game.spinning) return;
+  game.spinning = true;
+  const btn = $('btn-start');
+  btn.disabled = true;
+  btn.hidden = true;
+  const current = game;
+  if (game.mode === 'survival' && !game.survival.round) game.survival.nextCountry();
+  if (game.mode === 'survival') game.round = game.survival.round;
+  const country = game.round.country;
+  $('ready-info').replaceChildren();
+  await spinReel($('reel'), data.countries, country, { duration: 3200, count: 90 });
+  if (game !== current) return; // player left meanwhile
+  $('ready-name').textContent = `${country.letters.length} letters`;
+  await sleep(900);
+  if (game !== current) return;
+
   const now = Date.now();
   if (game.mode === 'survival') {
     game.survival.start(now);
-    game.round = game.survival.round;
-    renderBoard(true);
   } else {
     game.clock.start(now);
     game.round.start(now);
     saveProgress();
   }
+  game.spinning = false;
   $('ready').hidden = true;
+  if (game.mode !== 'survival') $('game-flag').textContent = country.flag ?? '';
+  renderBoard(true);
   updateHud();
   beginTimer();
   focusRow(game.round.nextOpen(-1));
@@ -230,6 +259,7 @@ const isRunning = () => game?.clock.started && !game.clock.stopped && game.round
 
 function onKey(e, i) {
   if (!isRunning()) return;
+  if (game.spinning) { if (e.key === 'Enter') e.preventDefault(); return; }
   const { round } = game;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
@@ -266,8 +296,8 @@ function onKey(e, i) {
   }
 }
 
-/** Survival: a country is finished (solved or skipped through) – show the next one. */
-function onCountryDone({ round, allSolved, bonusTime }) {
+/** Survival: a country is finished (solved or skipped through) – a quick spin to the next one. */
+async function onCountryDone({ round, allSolved, bonusTime }) {
   const name = `${round.country.flag ?? ''} ${round.country.name}`;
   if (allSolved) {
     toast(`${name} complete! ${fmtSecs(bonusTime)}`, 1800);
@@ -275,8 +305,39 @@ function onCountryDone({ round, allSolved, bonusTime }) {
   } else {
     toast(`${name} done – no bonus (letter skipped)`, 1800);
   }
+  const current = game;
   game.round = game.survival.round;
-  renderBoard(true);
+  game.spinning = true;
+  game.clock.pause(); // the spin doesn't cost time
+  renderBoard();
+  // Don't reveal the next country before the reel stops.
+  $('banner-flag').textContent = '🎰';
+  $('banner-name').textContent = '…';
+  updateHud();
+  focusRow(game.round.nextOpen(-1)); // keeps the phone keyboard open
+
+  const ready = $('ready');
+  ready.classList.remove('static');
+  ready.classList.add('quick');
+  $('ready-title').textContent = `Level ${game.survival.level}`;
+  $('ready-name').textContent = '';
+  $('ready-info').replaceChildren();
+  $('btn-start').hidden = true;
+  ready.hidden = false;
+  await spinReel($('reel'), data.countries, game.round.country, { duration: 1400, count: 30 });
+  await sleep(350);
+  if (game !== current || game.clock.stopped) return;
+
+  ready.hidden = true;
+  $('banner-flag').textContent = game.round.country.flag ?? '';
+  $('banner-name').textContent = game.round.country.name.toUpperCase();
+  game.clock.resume();
+  game.round.start(Date.now()); // speed bonus counts from now
+  game.spinning = false;
+  const board = $('board');
+  board.classList.remove('enter');
+  void board.offsetWidth;
+  board.classList.add('enter');
   updateHud();
   focusRow(game.round.nextOpen(-1));
 }
@@ -303,7 +364,7 @@ function renderJokers() {
 }
 
 function useJoker(type) {
-  if (!isRunning() || game.mode !== 'survival') return;
+  if (!isRunning() || game.mode !== 'survival' || game.spinning) return;
   const { round } = game;
   // The row whose text field has focus; otherwise the last focused row; otherwise the first open row.
   const inputs = [...$('board').querySelectorAll('input')];
