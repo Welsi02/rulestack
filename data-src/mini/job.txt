@@ -183,3 +183,7 @@ Stuntman
 Tiler
 Typist
 Trucker | Truck Driver
+Quarry Worker
+Quartermaster
+Zoning Officer
+Zinc Worker

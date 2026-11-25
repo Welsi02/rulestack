@@ -30,3 +30,19 @@ for (const cat of CATEGORIES) {
 }
 writeFileSync(new URL('data/coverage.json', root), JSON.stringify(coverage, null, 1) + '\n');
 console.log('wrote data/coverage.json');
+
+// Playable countries: names + ISO codes, enriched with hand-written facts where available.
+const facts = JSON.parse(readFileSync(new URL('data-src/mini/country-facts.json', root), 'utf8'));
+const flagOf = (code) => String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+const countries = readFileSync(new URL('data-src/mini/game-countries.txt', root), 'utf8')
+  .split('\n')
+  .map((l) => l.trim())
+  .filter((l) => l && !l.startsWith('#'))
+  .map((l) => {
+    const [, code, rest] = l.match(/^([A-Z]{2})\s+(.+)$/);
+    const [name, ...alt] = rest.split('|').map((s) => s.trim());
+    const f = facts.find((x) => x.code === code) ?? {};
+    return { ...f, name, code, flag: flagOf(code), ...(alt.length ? { alt } : {}) };
+  });
+writeFileSync(new URL('data/countries.json', root), JSON.stringify(countries, null, 1) + '\n');
+console.log(`wrote data/countries.json (${countries.length} countries)`);

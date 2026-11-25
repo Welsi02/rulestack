@@ -36,9 +36,16 @@
         <button class="btn" id="btn-practice">Play random country</button>
       </div>
 
-      <div class="card disabled">
-        <div class="eyebrow">Survival</div>
-        <p class="muted">Endless countries, time bonuses and jokers. Coming soon.</p>
+      <div class="card">
+        <div class="card-row">
+          <div>
+            <div class="eyebrow">Survival</div>
+            <div class="card-title">How far can you get?</div>
+          </div>
+          <div class="streak" id="home-best" title="Highscore"></div>
+        </div>
+        <p class="muted" id="home-survival-info"></p>
+        <button class="btn primary" id="btn-survival">Play survival</button>
       </div>
 
       <details class="how">
@@ -49,23 +56,44 @@
           <li>Press <kbd>Enter</kbd> to check. Correct answers jump to the next line.</li>
           <li>Press <kbd>Enter</kbd> on an empty line to skip ahead and come back later.</li>
           <li>Small typos in longer words are fine. Capitals count as cities.</li>
+          <li><b>Survival:</b> every correct word adds time, a complete country adds more and the next one starts right away. Bonuses shrink each level.</li>
         </ol>
       </details>
     </section>
 
     <!-- Game -->
     <section id="screen-game" class="screen" hidden>
-      <div class="game-top">
-        <button class="icon-btn" id="btn-quit" aria-label="Quit">✕</button>
-        <div class="game-title">
-          <span id="game-flag" class="flag"></span>
-          <span id="game-label"></span>
+      <div class="hud">
+        <div class="game-top">
+          <button class="icon-btn" id="btn-quit" aria-label="Quit">✕</button>
+          <div class="game-title">
+            <span id="game-flag" class="flag"></span>
+            <span id="game-label"></span>
+          </div>
+          <div class="score-pill"><span id="game-score">0</span> pts</div>
         </div>
-        <div class="score-pill"><span id="game-score">0</span> pts</div>
+        <div class="timer">
+          <div class="timer-bar"><div id="timer-fill"></div></div>
+          <div class="timer-text" id="timer-text">1:30</div>
+          <div class="time-bonus" id="time-bonus"></div>
+        </div>
+        <div class="jokers" id="jokers" hidden>
+          <button class="joker" data-joker="reroll" title="Give the current letter a new category">
+            <span class="j-icon">🎲</span><span class="j-label">Reroll</span><span class="j-count"></span><kbd class="j-key"></kbd>
+          </button>
+          <button class="joker" data-joker="skip" title="Skip the current letter (no complete-country bonus)">
+            <span class="j-icon">⏭️</span><span class="j-label">Skip</span><span class="j-count"></span><kbd class="j-key"></kbd>
+          </button>
+          <button class="joker" data-joker="time" title="Add time">
+            <span class="j-icon">⏱️</span><span class="j-label" id="joker-time-label">+10 s</span><span class="j-count"></span><kbd class="j-key"></kbd>
+          </button>
+        </div>
       </div>
-      <div class="timer">
-        <div class="timer-bar"><div id="timer-fill"></div></div>
-        <div class="timer-text" id="timer-text">1:30</div>
+
+      <div class="country-banner" id="country-banner" hidden>
+        <span id="banner-flag" class="flag"></span>
+        <span id="banner-name"></span>
+        <span class="muted" id="banner-level"></span>
       </div>
 
       <div class="board-wrap">
@@ -78,6 +106,7 @@
         </div>
       </div>
 
+      <p class="key-help" id="key-help"><kbd>Enter</kbd> check · <kbd>↑</kbd><kbd>↓</kbd> move<span id="key-help-jokers"> · <kbd id="key-mod">Alt</kbd>+<kbd>1</kbd>–<kbd>3</kbd> jokers</span></p>
       <button class="btn ghost" id="btn-giveup">Finish now</button>
     </section>
 
@@ -87,7 +116,14 @@
         <div class="eyebrow" id="result-label"></div>
         <div class="result-country"><span id="result-flag" class="flag"></span> <span id="result-name"></span></div>
         <div class="result-score"><span id="result-score">0</span><small> pts</small></div>
+        <div class="new-best" id="result-best" hidden>🏆 New highscore!</div>
         <div class="muted" id="result-summary"></div>
+      </div>
+
+      <div class="stats" id="result-stats" hidden></div>
+      <div class="card" id="result-trail-card" hidden>
+        <div class="eyebrow">Countries</div>
+        <ol class="trail" id="result-trail"></ol>
       </div>
 
       <div class="share-row" id="share-row">
@@ -96,16 +132,17 @@
       </div>
       <pre class="share-preview" id="share-preview"></pre>
 
+      <div class="eyebrow" id="result-board-label" hidden></div>
       <ol id="result-board" class="result-board"></ol>
 
-      <div class="card fact">
+      <div class="card fact" id="fact-card">
         <div class="eyebrow">Did you know?</div>
         <p id="fact-text"></p>
         <dl id="fact-list" class="fact-list"></dl>
       </div>
 
       <div class="result-actions">
-        <button class="btn" id="btn-again">Play random country</button>
+        <button class="btn" id="btn-again">Play again</button>
         <button class="btn ghost" id="btn-home">Back to menu</button>
       </div>
       <p class="muted center" id="next-daily"></p>

@@ -129,3 +129,4 @@ Otterhound
 Vallhund | Swedish Vallhund
 Wirehaired Pointing Griffon
 Welsh Terrier
+Xoloitzcuintli | Xolo | Mexican Hairless Dog

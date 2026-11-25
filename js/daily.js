@@ -14,7 +14,7 @@ export function dayNumber(dateStr, cfg = CONFIG) {
 export function dailyPool(data, cfg = CONFIG) {
   return data.countries
     .filter((c) => c.letters.length >= cfg.daily.minLetters && c.letters.length <= cfg.daily.maxLetters)
-    .filter((c) => isPlayable(data.coverage, c.letters, cfg))
+    .filter((c) => c.fact && isPlayable(data.coverage, c.letters, cfg))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 

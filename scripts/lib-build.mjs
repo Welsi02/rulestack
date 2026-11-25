@@ -8,7 +8,8 @@ import { normalize } from '../js/normalize.js';
  * counts for I and C. Under each letter the display name is the first form with that letter.
  */
 export function indexByLetter(entries) {
-  const byLetter = {};
+  const primary = {}; // entries filed under the letter of their main name
+  const secondary = {}; // entries filed only via an alternative name (e.g. "Holland" under H)
   const seen = {}; // letter -> Set of normalized forms already present
   for (const { forms } of entries) {
     const groups = new Map();
@@ -27,10 +28,13 @@ export function indexByLetter(entries) {
       const entry = { name: fresh[0] };
       const alt = [...new Set(fresh.slice(1))];
       if (alt.length) entry.alt = alt;
-      (byLetter[L] ??= []).push(entry);
+      const target = fresh[0] === forms[0] ? primary : secondary;
+      (target[L] ??= []).push(entry);
     }
   }
-  return Object.fromEntries(Object.keys(byLetter).sort().map((L) => [L, byLetter[L]]));
+  // Main names first, so example answers show the well-known form.
+  const letters = [...new Set([...Object.keys(primary), ...Object.keys(secondary)])].sort();
+  return Object.fromEntries(letters.map((L) => [L, [...(primary[L] ?? []), ...(secondary[L] ?? [])]]));
 }
 
 export function coverageOf(byLetter) {

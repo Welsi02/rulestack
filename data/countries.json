@@ -1,30 +1,1190 @@
 [
- {"name":"Germany","code":"DE","flag":"🇩🇪","capital":"Berlin","population":84500000,"currency":"Euro","languages":["German"],"fact":"Germany has over 1,500 different beers and around 3,000 kinds of bread."},
- {"name":"France","code":"FR","flag":"🇫🇷","capital":"Paris","population":68400000,"currency":"Euro","languages":["French"],"fact":"France is the most visited country in the world, with around 100 million tourists a year."},
- {"name":"Italy","code":"IT","flag":"🇮🇹","capital":"Rome","population":58900000,"currency":"Euro","languages":["Italian"],"fact":"Italy has more UNESCO World Heritage Sites than any other country."},
- {"name":"Spain","code":"ES","flag":"🇪🇸","capital":"Madrid","population":48600000,"currency":"Euro","languages":["Spanish"],"fact":"Spain produces nearly half of the world's olive oil."},
- {"name":"Brazil","code":"BR","flag":"🇧🇷","capital":"Brasília","population":203000000,"currency":"Brazilian real","languages":["Portuguese"],"fact":"Brazil borders every South American country except Chile and Ecuador."},
- {"name":"Canada","code":"CA","flag":"🇨🇦","capital":"Ottawa","population":41000000,"currency":"Canadian dollar","languages":["English","French"],"fact":"Canada has the longest coastline of any country — over 200,000 km."},
- {"name":"Japan","code":"JP","flag":"🇯🇵","capital":"Tokyo","population":124000000,"currency":"Japanese yen","languages":["Japanese"],"fact":"Japan is made up of more than 14,000 islands."},
- {"name":"Mexico","code":"MX","flag":"🇲🇽","capital":"Mexico City","population":130000000,"currency":"Mexican peso","languages":["Spanish"],"fact":"Mexico introduced chocolate, chili peppers and corn to the world."},
- {"name":"Egypt","code":"EG","flag":"🇪🇬","capital":"Cairo","population":107000000,"currency":"Egyptian pound","languages":["Arabic"],"fact":"About 95% of Egyptians live within a few kilometres of the Nile."},
- {"name":"Kenya","code":"KE","flag":"🇰🇪","capital":"Nairobi","population":55000000,"currency":"Kenyan shilling","languages":["Swahili","English"],"fact":"Nairobi has a national park with lions and giraffes inside the city limits."},
- {"name":"Norway","code":"NO","flag":"🇳🇴","capital":"Oslo","population":5600000,"currency":"Norwegian krone","languages":["Norwegian"],"fact":"Norway introduced salmon sushi to Japan in the 1980s."},
- {"name":"Sweden","code":"SE","flag":"🇸🇪","capital":"Stockholm","population":10600000,"currency":"Swedish krona","languages":["Swedish"],"fact":"Sweden has around 267,000 islands — more than any other country."},
- {"name":"Poland","code":"PL","flag":"🇵🇱","capital":"Warsaw","population":36600000,"currency":"Polish złoty","languages":["Polish"],"fact":"Marie Curie, the first person to win two Nobel Prizes, was born in Warsaw."},
- {"name":"Greece","code":"GR","flag":"🇬🇷","capital":"Athens","population":10400000,"currency":"Euro","languages":["Greek"],"fact":"No point in mainland Greece is more than about 140 km from the sea."},
- {"name":"Turkey","code":"TR","flag":"🇹🇷","capital":"Ankara","population":85300000,"currency":"Turkish lira","languages":["Turkish"],"fact":"Istanbul is the only major city that spans two continents."},
- {"name":"India","code":"IN","flag":"🇮🇳","capital":"New Delhi","population":1430000000,"currency":"Indian rupee","languages":["Hindi","English"],"fact":"India is the most populous country in the world."},
- {"name":"Chile","code":"CL","flag":"🇨🇱","capital":"Santiago","population":19700000,"currency":"Chilean peso","languages":["Spanish"],"fact":"Chile's Atacama Desert is one of the driest places on Earth."},
- {"name":"Peru","code":"PE","flag":"🇵🇪","capital":"Lima","population":34000000,"currency":"Peruvian sol","languages":["Spanish","Quechua","Aymara"],"fact":"Peru grows more than 3,000 varieties of potato."},
- {"name":"Portugal","code":"PT","flag":"🇵🇹","capital":"Lisbon","population":10600000,"currency":"Euro","languages":["Portuguese"],"fact":"Portugal and England have the oldest alliance in the world, dating back to 1373."},
- {"name":"Australia","code":"AU","flag":"🇦🇺","capital":"Canberra","population":27000000,"currency":"Australian dollar","languages":["English"],"fact":"Australia is home to more than 10,000 beaches."},
- {"name":"Argentina","code":"AR","flag":"🇦🇷","capital":"Buenos Aires","population":46000000,"currency":"Argentine peso","languages":["Spanish"],"fact":"Argentina's name comes from the Latin word for silver, argentum."},
- {"name":"Nigeria","code":"NG","flag":"🇳🇬","capital":"Abuja","population":227000000,"currency":"Nigerian naira","languages":["English"],"fact":"Nigeria's film industry, Nollywood, releases more films per year than Hollywood."},
- {"name":"Vietnam","code":"VN","flag":"🇻🇳","capital":"Hanoi","population":100000000,"currency":"Vietnamese đồng","languages":["Vietnamese"],"fact":"Vietnam is one of the world's largest coffee exporters."},
- {"name":"Morocco","code":"MA","flag":"🇲🇦","capital":"Rabat","population":37000000,"currency":"Moroccan dirham","languages":["Arabic","Berber"],"fact":"The University of al-Qarawiyyin in Fez is considered the oldest existing university."},
- {"name":"Ireland","code":"IE","flag":"🇮🇪","capital":"Dublin","population":5300000,"currency":"Euro","languages":["Irish","English"],"fact":"Halloween has its roots in the ancient Irish festival of Samhain."},
- {"name":"Austria","code":"AT","flag":"🇦🇹","capital":"Vienna","population":9100000,"currency":"Euro","languages":["German"],"fact":"Vienna's Tiergarten Schönbrunn, founded in 1752, is the oldest zoo still operating."},
- {"name":"Cuba","code":"CU","flag":"🇨🇺","capital":"Havana","population":10000000,"currency":"Cuban peso","languages":["Spanish"],"fact":"Cuba is home to the bee hummingbird, the smallest bird in the world."},
- {"name":"Iceland","code":"IS","flag":"🇮🇸","capital":"Reykjavík","population":390000,"currency":"Icelandic króna","languages":["Icelandic"],"fact":"Iceland has no mosquitoes."}
+ {
+  "name": "Afghanistan",
+  "code": "AF",
+  "flag": "🇦🇫"
+ },
+ {
+  "name": "Albania",
+  "code": "AL",
+  "flag": "🇦🇱"
+ },
+ {
+  "name": "Algeria",
+  "code": "DZ",
+  "flag": "🇩🇿"
+ },
+ {
+  "name": "Andorra",
+  "code": "AD",
+  "flag": "🇦🇩"
+ },
+ {
+  "name": "Angola",
+  "code": "AO",
+  "flag": "🇦🇴"
+ },
+ {
+  "name": "Antigua and Barbuda",
+  "code": "AG",
+  "flag": "🇦🇬"
+ },
+ {
+  "name": "Argentina",
+  "code": "AR",
+  "flag": "🇦🇷",
+  "capital": "Buenos Aires",
+  "population": 46000000,
+  "currency": "Argentine peso",
+  "languages": [
+   "Spanish"
+  ],
+  "fact": "Argentina's name comes from the Latin word for silver, argentum."
+ },
+ {
+  "name": "Armenia",
+  "code": "AM",
+  "flag": "🇦🇲"
+ },
+ {
+  "name": "Australia",
+  "code": "AU",
+  "flag": "🇦🇺",
+  "capital": "Canberra",
+  "population": 27000000,
+  "currency": "Australian dollar",
+  "languages": [
+   "English"
+  ],
+  "fact": "Australia is home to more than 10,000 beaches."
+ },
+ {
+  "name": "Austria",
+  "code": "AT",
+  "flag": "🇦🇹",
+  "capital": "Vienna",
+  "population": 9100000,
+  "currency": "Euro",
+  "languages": [
+   "German"
+  ],
+  "fact": "Vienna's Tiergarten Schönbrunn, founded in 1752, is the oldest zoo still operating."
+ },
+ {
+  "name": "Azerbaijan",
+  "code": "AZ",
+  "flag": "🇦🇿"
+ },
+ {
+  "name": "Bahamas",
+  "code": "BS",
+  "flag": "🇧🇸"
+ },
+ {
+  "name": "Bahrain",
+  "code": "BH",
+  "flag": "🇧🇭"
+ },
+ {
+  "name": "Bangladesh",
+  "code": "BD",
+  "flag": "🇧🇩"
+ },
+ {
+  "name": "Barbados",
+  "code": "BB",
+  "flag": "🇧🇧"
+ },
+ {
+  "name": "Belarus",
+  "code": "BY",
+  "flag": "🇧🇾"
+ },
+ {
+  "name": "Belgium",
+  "code": "BE",
+  "flag": "🇧🇪"
+ },
+ {
+  "name": "Belize",
+  "code": "BZ",
+  "flag": "🇧🇿"
+ },
+ {
+  "name": "Benin",
+  "code": "BJ",
+  "flag": "🇧🇯"
+ },
+ {
+  "name": "Bhutan",
+  "code": "BT",
+  "flag": "🇧🇹"
+ },
+ {
+  "name": "Bolivia",
+  "code": "BO",
+  "flag": "🇧🇴"
+ },
+ {
+  "name": "Bosnia and Herzegovina",
+  "code": "BA",
+  "flag": "🇧🇦"
+ },
+ {
+  "name": "Botswana",
+  "code": "BW",
+  "flag": "🇧🇼"
+ },
+ {
+  "name": "Brazil",
+  "code": "BR",
+  "flag": "🇧🇷",
+  "capital": "Brasília",
+  "population": 203000000,
+  "currency": "Brazilian real",
+  "languages": [
+   "Portuguese"
+  ],
+  "fact": "Brazil borders every South American country except Chile and Ecuador."
+ },
+ {
+  "name": "Brunei",
+  "code": "BN",
+  "flag": "🇧🇳"
+ },
+ {
+  "name": "Bulgaria",
+  "code": "BG",
+  "flag": "🇧🇬"
+ },
+ {
+  "name": "Burkina Faso",
+  "code": "BF",
+  "flag": "🇧🇫"
+ },
+ {
+  "name": "Burundi",
+  "code": "BI",
+  "flag": "🇧🇮"
+ },
+ {
+  "name": "Cambodia",
+  "code": "KH",
+  "flag": "🇰🇭"
+ },
+ {
+  "name": "Cameroon",
+  "code": "CM",
+  "flag": "🇨🇲"
+ },
+ {
+  "name": "Canada",
+  "code": "CA",
+  "flag": "🇨🇦",
+  "capital": "Ottawa",
+  "population": 41000000,
+  "currency": "Canadian dollar",
+  "languages": [
+   "English",
+   "French"
+  ],
+  "fact": "Canada has the longest coastline of any country — over 200,000 km."
+ },
+ {
+  "name": "Cape Verde",
+  "code": "CV",
+  "flag": "🇨🇻"
+ },
+ {
+  "name": "Central African Republic",
+  "code": "CF",
+  "flag": "🇨🇫"
+ },
+ {
+  "name": "Chad",
+  "code": "TD",
+  "flag": "🇹🇩"
+ },
+ {
+  "name": "Chile",
+  "code": "CL",
+  "flag": "🇨🇱",
+  "capital": "Santiago",
+  "population": 19700000,
+  "currency": "Chilean peso",
+  "languages": [
+   "Spanish"
+  ],
+  "fact": "Chile's Atacama Desert is one of the driest places on Earth."
+ },
+ {
+  "name": "China",
+  "code": "CN",
+  "flag": "🇨🇳"
+ },
+ {
+  "name": "Colombia",
+  "code": "CO",
+  "flag": "🇨🇴"
+ },
+ {
+  "name": "Comoros",
+  "code": "KM",
+  "flag": "🇰🇲"
+ },
+ {
+  "name": "Congo",
+  "code": "CG",
+  "flag": "🇨🇬"
+ },
+ {
+  "name": "DR Congo",
+  "code": "CD",
+  "flag": "🇨🇩"
+ },
+ {
+  "name": "Costa Rica",
+  "code": "CR",
+  "flag": "🇨🇷"
+ },
+ {
+  "name": "Croatia",
+  "code": "HR",
+  "flag": "🇭🇷"
+ },
+ {
+  "name": "Cuba",
+  "code": "CU",
+  "flag": "🇨🇺",
+  "capital": "Havana",
+  "population": 10000000,
+  "currency": "Cuban peso",
+  "languages": [
+   "Spanish"
+  ],
+  "fact": "Cuba is home to the bee hummingbird, the smallest bird in the world."
+ },
+ {
+  "name": "Cyprus",
+  "code": "CY",
+  "flag": "🇨🇾"
+ },
+ {
+  "name": "Czechia",
+  "code": "CZ",
+  "flag": "🇨🇿"
+ },
+ {
+  "name": "Denmark",
+  "code": "DK",
+  "flag": "🇩🇰"
+ },
+ {
+  "name": "Djibouti",
+  "code": "DJ",
+  "flag": "🇩🇯"
+ },
+ {
+  "name": "Dominica",
+  "code": "DM",
+  "flag": "🇩🇲"
+ },
+ {
+  "name": "Dominican Republic",
+  "code": "DO",
+  "flag": "🇩🇴"
+ },
+ {
+  "name": "East Timor",
+  "code": "TL",
+  "flag": "🇹🇱"
+ },
+ {
+  "name": "Ecuador",
+  "code": "EC",
+  "flag": "🇪🇨"
+ },
+ {
+  "name": "Egypt",
+  "code": "EG",
+  "flag": "🇪🇬",
+  "capital": "Cairo",
+  "population": 107000000,
+  "currency": "Egyptian pound",
+  "languages": [
+   "Arabic"
+  ],
+  "fact": "About 95% of Egyptians live within a few kilometres of the Nile."
+ },
+ {
+  "name": "El Salvador",
+  "code": "SV",
+  "flag": "🇸🇻"
+ },
+ {
+  "name": "Equatorial Guinea",
+  "code": "GQ",
+  "flag": "🇬🇶"
+ },
+ {
+  "name": "Eritrea",
+  "code": "ER",
+  "flag": "🇪🇷"
+ },
+ {
+  "name": "Estonia",
+  "code": "EE",
+  "flag": "🇪🇪"
+ },
+ {
+  "name": "Eswatini",
+  "code": "SZ",
+  "flag": "🇸🇿"
+ },
+ {
+  "name": "Ethiopia",
+  "code": "ET",
+  "flag": "🇪🇹"
+ },
+ {
+  "name": "Fiji",
+  "code": "FJ",
+  "flag": "🇫🇯"
+ },
+ {
+  "name": "Finland",
+  "code": "FI",
+  "flag": "🇫🇮"
+ },
+ {
+  "name": "France",
+  "code": "FR",
+  "flag": "🇫🇷",
+  "capital": "Paris",
+  "population": 68400000,
+  "currency": "Euro",
+  "languages": [
+   "French"
+  ],
+  "fact": "France is the most visited country in the world, with around 100 million tourists a year."
+ },
+ {
+  "name": "Gabon",
+  "code": "GA",
+  "flag": "🇬🇦"
+ },
+ {
+  "name": "Gambia",
+  "code": "GM",
+  "flag": "🇬🇲"
+ },
+ {
+  "name": "Georgia",
+  "code": "GE",
+  "flag": "🇬🇪"
+ },
+ {
+  "name": "Germany",
+  "code": "DE",
+  "flag": "🇩🇪",
+  "capital": "Berlin",
+  "population": 84500000,
+  "currency": "Euro",
+  "languages": [
+   "German"
+  ],
+  "fact": "Germany has over 1,500 different beers and around 3,000 kinds of bread."
+ },
+ {
+  "name": "Ghana",
+  "code": "GH",
+  "flag": "🇬🇭"
+ },
+ {
+  "name": "Greece",
+  "code": "GR",
+  "flag": "🇬🇷",
+  "capital": "Athens",
+  "population": 10400000,
+  "currency": "Euro",
+  "languages": [
+   "Greek"
+  ],
+  "fact": "No point in mainland Greece is more than about 140 km from the sea."
+ },
+ {
+  "name": "Grenada",
+  "code": "GD",
+  "flag": "🇬🇩"
+ },
+ {
+  "name": "Guatemala",
+  "code": "GT",
+  "flag": "🇬🇹"
+ },
+ {
+  "name": "Guinea",
+  "code": "GN",
+  "flag": "🇬🇳"
+ },
+ {
+  "name": "Guinea-Bissau",
+  "code": "GW",
+  "flag": "🇬🇼"
+ },
+ {
+  "name": "Guyana",
+  "code": "GY",
+  "flag": "🇬🇾"
+ },
+ {
+  "name": "Haiti",
+  "code": "HT",
+  "flag": "🇭🇹"
+ },
+ {
+  "name": "Honduras",
+  "code": "HN",
+  "flag": "🇭🇳"
+ },
+ {
+  "name": "Hungary",
+  "code": "HU",
+  "flag": "🇭🇺"
+ },
+ {
+  "name": "Iceland",
+  "code": "IS",
+  "flag": "🇮🇸",
+  "capital": "Reykjavík",
+  "population": 390000,
+  "currency": "Icelandic króna",
+  "languages": [
+   "Icelandic"
+  ],
+  "fact": "Iceland has no mosquitoes."
+ },
+ {
+  "name": "India",
+  "code": "IN",
+  "flag": "🇮🇳",
+  "capital": "New Delhi",
+  "population": 1430000000,
+  "currency": "Indian rupee",
+  "languages": [
+   "Hindi",
+   "English"
+  ],
+  "fact": "India is the most populous country in the world."
+ },
+ {
+  "name": "Indonesia",
+  "code": "ID",
+  "flag": "🇮🇩"
+ },
+ {
+  "name": "Iran",
+  "code": "IR",
+  "flag": "🇮🇷"
+ },
+ {
+  "name": "Iraq",
+  "code": "IQ",
+  "flag": "🇮🇶"
+ },
+ {
+  "name": "Ireland",
+  "code": "IE",
+  "flag": "🇮🇪",
+  "capital": "Dublin",
+  "population": 5300000,
+  "currency": "Euro",
+  "languages": [
+   "Irish",
+   "English"
+  ],
+  "fact": "Halloween has its roots in the ancient Irish festival of Samhain."
+ },
+ {
+  "name": "Israel",
+  "code": "IL",
+  "flag": "🇮🇱"
+ },
+ {
+  "name": "Italy",
+  "code": "IT",
+  "flag": "🇮🇹",
+  "capital": "Rome",
+  "population": 58900000,
+  "currency": "Euro",
+  "languages": [
+   "Italian"
+  ],
+  "fact": "Italy has more UNESCO World Heritage Sites than any other country."
+ },
+ {
+  "name": "Ivory Coast",
+  "code": "CI",
+  "flag": "🇨🇮"
+ },
+ {
+  "name": "Jamaica",
+  "code": "JM",
+  "flag": "🇯🇲"
+ },
+ {
+  "name": "Japan",
+  "code": "JP",
+  "flag": "🇯🇵",
+  "capital": "Tokyo",
+  "population": 124000000,
+  "currency": "Japanese yen",
+  "languages": [
+   "Japanese"
+  ],
+  "fact": "Japan is made up of more than 14,000 islands."
+ },
+ {
+  "name": "Jordan",
+  "code": "JO",
+  "flag": "🇯🇴"
+ },
+ {
+  "name": "Kazakhstan",
+  "code": "KZ",
+  "flag": "🇰🇿"
+ },
+ {
+  "name": "Kenya",
+  "code": "KE",
+  "flag": "🇰🇪",
+  "capital": "Nairobi",
+  "population": 55000000,
+  "currency": "Kenyan shilling",
+  "languages": [
+   "Swahili",
+   "English"
+  ],
+  "fact": "Nairobi has a national park with lions and giraffes inside the city limits."
+ },
+ {
+  "name": "Kiribati",
+  "code": "KI",
+  "flag": "🇰🇮"
+ },
+ {
+  "name": "Kosovo",
+  "code": "XK",
+  "flag": "🇽🇰"
+ },
+ {
+  "name": "Kuwait",
+  "code": "KW",
+  "flag": "🇰🇼"
+ },
+ {
+  "name": "Kyrgyzstan",
+  "code": "KG",
+  "flag": "🇰🇬"
+ },
+ {
+  "name": "Laos",
+  "code": "LA",
+  "flag": "🇱🇦"
+ },
+ {
+  "name": "Latvia",
+  "code": "LV",
+  "flag": "🇱🇻"
+ },
+ {
+  "name": "Lebanon",
+  "code": "LB",
+  "flag": "🇱🇧"
+ },
+ {
+  "name": "Lesotho",
+  "code": "LS",
+  "flag": "🇱🇸"
+ },
+ {
+  "name": "Liberia",
+  "code": "LR",
+  "flag": "🇱🇷"
+ },
+ {
+  "name": "Libya",
+  "code": "LY",
+  "flag": "🇱🇾"
+ },
+ {
+  "name": "Liechtenstein",
+  "code": "LI",
+  "flag": "🇱🇮"
+ },
+ {
+  "name": "Lithuania",
+  "code": "LT",
+  "flag": "🇱🇹"
+ },
+ {
+  "name": "Luxembourg",
+  "code": "LU",
+  "flag": "🇱🇺"
+ },
+ {
+  "name": "Madagascar",
+  "code": "MG",
+  "flag": "🇲🇬"
+ },
+ {
+  "name": "Malawi",
+  "code": "MW",
+  "flag": "🇲🇼"
+ },
+ {
+  "name": "Malaysia",
+  "code": "MY",
+  "flag": "🇲🇾"
+ },
+ {
+  "name": "Maldives",
+  "code": "MV",
+  "flag": "🇲🇻"
+ },
+ {
+  "name": "Mali",
+  "code": "ML",
+  "flag": "🇲🇱"
+ },
+ {
+  "name": "Malta",
+  "code": "MT",
+  "flag": "🇲🇹"
+ },
+ {
+  "name": "Marshall Islands",
+  "code": "MH",
+  "flag": "🇲🇭"
+ },
+ {
+  "name": "Mauritania",
+  "code": "MR",
+  "flag": "🇲🇷"
+ },
+ {
+  "name": "Mauritius",
+  "code": "MU",
+  "flag": "🇲🇺"
+ },
+ {
+  "name": "Mexico",
+  "code": "MX",
+  "flag": "🇲🇽",
+  "capital": "Mexico City",
+  "population": 130000000,
+  "currency": "Mexican peso",
+  "languages": [
+   "Spanish"
+  ],
+  "fact": "Mexico introduced chocolate, chili peppers and corn to the world."
+ },
+ {
+  "name": "Micronesia",
+  "code": "FM",
+  "flag": "🇫🇲"
+ },
+ {
+  "name": "Moldova",
+  "code": "MD",
+  "flag": "🇲🇩"
+ },
+ {
+  "name": "Monaco",
+  "code": "MC",
+  "flag": "🇲🇨"
+ },
+ {
+  "name": "Mongolia",
+  "code": "MN",
+  "flag": "🇲🇳"
+ },
+ {
+  "name": "Montenegro",
+  "code": "ME",
+  "flag": "🇲🇪"
+ },
+ {
+  "name": "Morocco",
+  "code": "MA",
+  "flag": "🇲🇦",
+  "capital": "Rabat",
+  "population": 37000000,
+  "currency": "Moroccan dirham",
+  "languages": [
+   "Arabic",
+   "Berber"
+  ],
+  "fact": "The University of al-Qarawiyyin in Fez is considered the oldest existing university."
+ },
+ {
+  "name": "Mozambique",
+  "code": "MZ",
+  "flag": "🇲🇿"
+ },
+ {
+  "name": "Myanmar",
+  "code": "MM",
+  "flag": "🇲🇲"
+ },
+ {
+  "name": "Namibia",
+  "code": "NA",
+  "flag": "🇳🇦"
+ },
+ {
+  "name": "Nauru",
+  "code": "NR",
+  "flag": "🇳🇷"
+ },
+ {
+  "name": "Nepal",
+  "code": "NP",
+  "flag": "🇳🇵"
+ },
+ {
+  "name": "Netherlands",
+  "code": "NL",
+  "flag": "🇳🇱"
+ },
+ {
+  "name": "New Zealand",
+  "code": "NZ",
+  "flag": "🇳🇿"
+ },
+ {
+  "name": "Nicaragua",
+  "code": "NI",
+  "flag": "🇳🇮"
+ },
+ {
+  "name": "Niger",
+  "code": "NE",
+  "flag": "🇳🇪"
+ },
+ {
+  "name": "Nigeria",
+  "code": "NG",
+  "flag": "🇳🇬",
+  "capital": "Abuja",
+  "population": 227000000,
+  "currency": "Nigerian naira",
+  "languages": [
+   "English"
+  ],
+  "fact": "Nigeria's film industry, Nollywood, releases more films per year than Hollywood."
+ },
+ {
+  "name": "North Korea",
+  "code": "KP",
+  "flag": "🇰🇵"
+ },
+ {
+  "name": "North Macedonia",
+  "code": "MK",
+  "flag": "🇲🇰"
+ },
+ {
+  "name": "Norway",
+  "code": "NO",
+  "flag": "🇳🇴",
+  "capital": "Oslo",
+  "population": 5600000,
+  "currency": "Norwegian krone",
+  "languages": [
+   "Norwegian"
+  ],
+  "fact": "Norway introduced salmon sushi to Japan in the 1980s."
+ },
+ {
+  "name": "Oman",
+  "code": "OM",
+  "flag": "🇴🇲"
+ },
+ {
+  "name": "Pakistan",
+  "code": "PK",
+  "flag": "🇵🇰"
+ },
+ {
+  "name": "Palau",
+  "code": "PW",
+  "flag": "🇵🇼"
+ },
+ {
+  "name": "Palestine",
+  "code": "PS",
+  "flag": "🇵🇸"
+ },
+ {
+  "name": "Panama",
+  "code": "PA",
+  "flag": "🇵🇦"
+ },
+ {
+  "name": "Papua New Guinea",
+  "code": "PG",
+  "flag": "🇵🇬"
+ },
+ {
+  "name": "Paraguay",
+  "code": "PY",
+  "flag": "🇵🇾"
+ },
+ {
+  "name": "Peru",
+  "code": "PE",
+  "flag": "🇵🇪",
+  "capital": "Lima",
+  "population": 34000000,
+  "currency": "Peruvian sol",
+  "languages": [
+   "Spanish",
+   "Quechua",
+   "Aymara"
+  ],
+  "fact": "Peru grows more than 3,000 varieties of potato."
+ },
+ {
+  "name": "Philippines",
+  "code": "PH",
+  "flag": "🇵🇭"
+ },
+ {
+  "name": "Poland",
+  "code": "PL",
+  "flag": "🇵🇱",
+  "capital": "Warsaw",
+  "population": 36600000,
+  "currency": "Polish złoty",
+  "languages": [
+   "Polish"
+  ],
+  "fact": "Marie Curie, the first person to win two Nobel Prizes, was born in Warsaw."
+ },
+ {
+  "name": "Portugal",
+  "code": "PT",
+  "flag": "🇵🇹",
+  "capital": "Lisbon",
+  "population": 10600000,
+  "currency": "Euro",
+  "languages": [
+   "Portuguese"
+  ],
+  "fact": "Portugal and England have the oldest alliance in the world, dating back to 1373."
+ },
+ {
+  "name": "Qatar",
+  "code": "QA",
+  "flag": "🇶🇦"
+ },
+ {
+  "name": "Romania",
+  "code": "RO",
+  "flag": "🇷🇴"
+ },
+ {
+  "name": "Russia",
+  "code": "RU",
+  "flag": "🇷🇺"
+ },
+ {
+  "name": "Rwanda",
+  "code": "RW",
+  "flag": "🇷🇼"
+ },
+ {
+  "name": "Saint Kitts and Nevis",
+  "code": "KN",
+  "flag": "🇰🇳"
+ },
+ {
+  "name": "Saint Lucia",
+  "code": "LC",
+  "flag": "🇱🇨"
+ },
+ {
+  "name": "Saint Vincent and the Grenadines",
+  "code": "VC",
+  "flag": "🇻🇨"
+ },
+ {
+  "name": "Samoa",
+  "code": "WS",
+  "flag": "🇼🇸"
+ },
+ {
+  "name": "San Marino",
+  "code": "SM",
+  "flag": "🇸🇲"
+ },
+ {
+  "name": "Sao Tome and Principe",
+  "code": "ST",
+  "flag": "🇸🇹"
+ },
+ {
+  "name": "Saudi Arabia",
+  "code": "SA",
+  "flag": "🇸🇦"
+ },
+ {
+  "name": "Senegal",
+  "code": "SN",
+  "flag": "🇸🇳"
+ },
+ {
+  "name": "Serbia",
+  "code": "RS",
+  "flag": "🇷🇸"
+ },
+ {
+  "name": "Seychelles",
+  "code": "SC",
+  "flag": "🇸🇨"
+ },
+ {
+  "name": "Sierra Leone",
+  "code": "SL",
+  "flag": "🇸🇱"
+ },
+ {
+  "name": "Singapore",
+  "code": "SG",
+  "flag": "🇸🇬"
+ },
+ {
+  "name": "Slovakia",
+  "code": "SK",
+  "flag": "🇸🇰"
+ },
+ {
+  "name": "Slovenia",
+  "code": "SI",
+  "flag": "🇸🇮"
+ },
+ {
+  "name": "Solomon Islands",
+  "code": "SB",
+  "flag": "🇸🇧"
+ },
+ {
+  "name": "Somalia",
+  "code": "SO",
+  "flag": "🇸🇴"
+ },
+ {
+  "name": "South Africa",
+  "code": "ZA",
+  "flag": "🇿🇦"
+ },
+ {
+  "name": "South Korea",
+  "code": "KR",
+  "flag": "🇰🇷"
+ },
+ {
+  "name": "South Sudan",
+  "code": "SS",
+  "flag": "🇸🇸"
+ },
+ {
+  "name": "Spain",
+  "code": "ES",
+  "flag": "🇪🇸",
+  "capital": "Madrid",
+  "population": 48600000,
+  "currency": "Euro",
+  "languages": [
+   "Spanish"
+  ],
+  "fact": "Spain produces nearly half of the world's olive oil."
+ },
+ {
+  "name": "Sri Lanka",
+  "code": "LK",
+  "flag": "🇱🇰"
+ },
+ {
+  "name": "Sudan",
+  "code": "SD",
+  "flag": "🇸🇩"
+ },
+ {
+  "name": "Suriname",
+  "code": "SR",
+  "flag": "🇸🇷"
+ },
+ {
+  "name": "Sweden",
+  "code": "SE",
+  "flag": "🇸🇪",
+  "capital": "Stockholm",
+  "population": 10600000,
+  "currency": "Swedish krona",
+  "languages": [
+   "Swedish"
+  ],
+  "fact": "Sweden has around 267,000 islands — more than any other country."
+ },
+ {
+  "name": "Switzerland",
+  "code": "CH",
+  "flag": "🇨🇭"
+ },
+ {
+  "name": "Syria",
+  "code": "SY",
+  "flag": "🇸🇾"
+ },
+ {
+  "name": "Taiwan",
+  "code": "TW",
+  "flag": "🇹🇼"
+ },
+ {
+  "name": "Tajikistan",
+  "code": "TJ",
+  "flag": "🇹🇯"
+ },
+ {
+  "name": "Tanzania",
+  "code": "TZ",
+  "flag": "🇹🇿"
+ },
+ {
+  "name": "Thailand",
+  "code": "TH",
+  "flag": "🇹🇭"
+ },
+ {
+  "name": "Togo",
+  "code": "TG",
+  "flag": "🇹🇬"
+ },
+ {
+  "name": "Tonga",
+  "code": "TO",
+  "flag": "🇹🇴"
+ },
+ {
+  "name": "Trinidad and Tobago",
+  "code": "TT",
+  "flag": "🇹🇹"
+ },
+ {
+  "name": "Tunisia",
+  "code": "TN",
+  "flag": "🇹🇳"
+ },
+ {
+  "name": "Turkey",
+  "code": "TR",
+  "flag": "🇹🇷",
+  "capital": "Ankara",
+  "population": 85300000,
+  "currency": "Turkish lira",
+  "languages": [
+   "Turkish"
+  ],
+  "fact": "Istanbul is the only major city that spans two continents."
+ },
+ {
+  "name": "Turkmenistan",
+  "code": "TM",
+  "flag": "🇹🇲"
+ },
+ {
+  "name": "Tuvalu",
+  "code": "TV",
+  "flag": "🇹🇻"
+ },
+ {
+  "name": "Uganda",
+  "code": "UG",
+  "flag": "🇺🇬"
+ },
+ {
+  "name": "Ukraine",
+  "code": "UA",
+  "flag": "🇺🇦"
+ },
+ {
+  "name": "United Arab Emirates",
+  "code": "AE",
+  "flag": "🇦🇪"
+ },
+ {
+  "name": "United Kingdom",
+  "code": "GB",
+  "flag": "🇬🇧"
+ },
+ {
+  "name": "United States",
+  "code": "US",
+  "flag": "🇺🇸"
+ },
+ {
+  "name": "Uruguay",
+  "code": "UY",
+  "flag": "🇺🇾"
+ },
+ {
+  "name": "Uzbekistan",
+  "code": "UZ",
+  "flag": "🇺🇿"
+ },
+ {
+  "name": "Vanuatu",
+  "code": "VU",
+  "flag": "🇻🇺"
+ },
+ {
+  "name": "Vatican City",
+  "code": "VA",
+  "flag": "🇻🇦"
+ },
+ {
+  "name": "Venezuela",
+  "code": "VE",
+  "flag": "🇻🇪"
+ },
+ {
+  "name": "Vietnam",
+  "code": "VN",
+  "flag": "🇻🇳",
+  "capital": "Hanoi",
+  "population": 100000000,
+  "currency": "Vietnamese đồng",
+  "languages": [
+   "Vietnamese"
+  ],
+  "fact": "Vietnam is one of the world's largest coffee exporters."
+ },
+ {
+  "name": "Yemen",
+  "code": "YE",
+  "flag": "🇾🇪"
+ },
+ {
+  "name": "Zambia",
+  "code": "ZM",
+  "flag": "🇿🇲"
+ },
+ {
+  "name": "Zimbabwe",
+  "code": "ZW",
+  "flag": "🇿🇼"
+ }
 ]

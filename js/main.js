@@ -1,10 +1,12 @@
 import { CONFIG } from './config.js';
 import { loadData } from './data.js';
 import { Round } from './round.js';
+import { Clock } from './clock.js';
 import { dailyPuzzle, dailyPool, utcDateString } from './daily.js';
+import { SurvivalGame } from './survival.js';
 import { assignCategories } from './assign.js';
 import { load, save, currentStreak, recordDailyPlayed } from './storage.js';
-import { shareText, shareResult } from './share.js';
+import { shareText, survivalShareText, shareResult } from './share.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -17,11 +19,19 @@ const el = (tag, cls, text) => {
 // For testing other days: add ?date=2026-12-01 to the URL.
 const params = new URLSearchParams(location.search);
 const today = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date') : utcDateString();
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 let data;
-let game = null; // { mode, round, puzzle, timer }
+/**
+ * game = {
+ *   mode: 'daily' | 'practice' | 'survival',
+ *   clock: Clock, round: Round (current country),
+ *   puzzle (daily), survival: SurvivalGame (survival), timer, active: row index
+ * }
+ */
+let game = null;
 
-// ---------- screens ----------
+// ---------- helpers ----------
 function show(name) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== `screen-${name}`;
   window.scrollTo(0, 0);
@@ -39,10 +49,14 @@ const fmtTime = (ms) => {
   const s = Math.ceil(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
+const fmtSecs = (s) => `+${Number.isInteger(s) ? s : s.toFixed(1)} s`;
 const catLabel = (id) => data.categories[id].label;
+const examplesFor = (category, letter) =>
+  (data.categories[category].byLetter[letter] ?? []).slice(0, CONFIG.examples).map((e) => e.name);
 
 // ---------- home ----------
 function renderHome() {
+  stopTimer();
   const puzzle = dailyPuzzle(data, today);
   const done = load(`daily.${today}`);
   $('home-daily-label').textContent = `Daily #${puzzle.number}`;
@@ -50,26 +64,32 @@ function renderHome() {
   $('home-streak').textContent = `🔥 ${currentStreak(today)}`;
   const inProgress = load(`daily-progress.${today}`);
   $('btn-daily').textContent = done ? "See today's result" : inProgress ? 'Continue daily' : 'Play daily';
+
+  const best = load('survival.best');
+  $('home-best').textContent = best ? `🏆 ${best.score}` : '';
+  $('home-survival-info').textContent =
+    `Start with ${CONFIG.survival.startSeconds} s. Every word adds time, every complete country more. 3 jokers.`;
   show('home');
 }
 
-// ---------- game ----------
+// ---------- start modes ----------
 function startDaily() {
   const done = load(`daily.${today}`);
-  if (done) return showResult(done);
+  if (done) return showDailyResult(done);
   const puzzle = dailyPuzzle(data, today);
-  const round = new Round(data, puzzle.country, puzzle.slots, CONFIG.daily.seconds);
+  const round = new Round(data, puzzle.country, puzzle.slots);
+  const clock = new Clock(CONFIG.daily.seconds);
   const progress = load(`daily-progress.${today}`);
-  game = { mode: 'daily', round, puzzle };
-  if (progress) {
-    // Resume after a reload: same clock, same answers.
-    round.startedAt = progress.startedAt;
+  game = { mode: 'daily', round, clock, puzzle };
+  if (progress?.endsAt) {
+    // Resume after a reload or quitting: same clock, same answers.
+    clock.endsAt = progress.endsAt;
     round.lastSolveAt = progress.lastSolveAt;
     progress.slots.forEach((p, i) => Object.assign(round.slots[i], p));
-    openBoard(true);
-    if (round.timeLeft() <= 0) return endRound();
+    openGame(true);
+    if (clock.left() <= 0) endGame();
   } else {
-    openBoard(false);
+    openGame(false);
   }
 }
 
@@ -80,83 +100,162 @@ function startPractice() {
   do country = pool[Math.floor(Math.random() * pool.length)];
   while (pool.length > 1 && country.name === prev);
   const slots = assignCategories(data.coverage, country.letters, Math.random);
-  game = { mode: 'practice', round: new Round(data, country, slots, CONFIG.daily.seconds), puzzle: null };
-  openBoard(false);
+  game = { mode: 'practice', round: new Round(data, country, slots), clock: new Clock(CONFIG.daily.seconds) };
+  openGame(false);
 }
 
-function openBoard(running) {
-  const { round, mode, puzzle } = game;
-  $('game-flag').textContent = round.country.flag ?? '';
-  $('game-label').textContent = mode === 'daily' ? `Daily #${puzzle.number}` : 'Practice';
-  $('ready-flag').textContent = round.country.flag ?? '';
-  $('ready-name').textContent = round.country.name.toUpperCase();
-  $('ready-info').textContent = `${round.slots.length} letters · ${Math.round(round.duration / 1000)} seconds`;
-  $('ready').hidden = running;
-  renderBoard();
+function startSurvival() {
+  const survival = new SurvivalGame(data);
+  game = { mode: 'survival', survival, clock: survival.clock, round: null };
+  openGame(false);
+}
+
+// ---------- game screen ----------
+function openGame(running) {
+  const { mode, round } = game;
+  const isSurvival = mode === 'survival';
+  $('jokers').hidden = !isSurvival;
+  $('key-help-jokers').hidden = !isSurvival;
+  $('key-mod').textContent = isMac ? '⌥' : 'Alt';
+  $('country-banner').hidden = !isSurvival;
+  $('btn-giveup').textContent = isSurvival ? 'End run' : 'Finish now';
+  $('game-flag').textContent = isSurvival ? '' : (round.country.flag ?? '');
+  $('game-label').textContent =
+    mode === 'daily' ? `Daily #${game.puzzle.number}` : mode === 'practice' ? 'Practice' : 'Survival';
+
+  const ready = $('ready');
+  ready.hidden = running;
+  ready.classList.toggle('static', isSurvival);
+  if (isSurvival) {
+    const s = CONFIG.survival;
+    const best = load('survival.best');
+    $('ready-flag').textContent = '⏱️';
+    $('ready-name').textContent = 'SURVIVAL';
+    const info = $('ready-info');
+    info.replaceChildren();
+    const ul = el('ul');
+    [
+      `You start with ${s.startSeconds} seconds.`,
+      `Correct word: +${s.wordBonus} s. Complete country: +${s.countryBonus} s.`,
+      'Bonuses shrink a little every level.',
+      `Jokers (one each): 🎲 Reroll = new category for the current letter, ⏭️ Skip = skip it (no country bonus), ⏱️ +${s.jokerSeconds} s.`,
+    ].forEach((t) => ul.append(el('li', null, t)));
+    info.append(ul);
+    if (best) info.append(el('p', 'best', `Highscore: ${best.score} pts · ${best.completed} countries`));
+    $('board').replaceChildren();
+  } else {
+    $('ready-flag').textContent = round.country.flag ?? '';
+    $('ready-name').textContent = round.country.name.toUpperCase();
+    $('ready-info').textContent = `${round.slots.length} letters · ${Math.round(game.clock.ms / 1000)} seconds`;
+    renderBoard();
+  }
   updateHud();
   show('game');
   if (running) beginTimer();
 }
 
-function renderBoard() {
+$('btn-start').addEventListener('click', () => {
+  const now = Date.now();
+  if (game.mode === 'survival') {
+    game.survival.start(now);
+    game.round = game.survival.round;
+    renderBoard(true);
+  } else {
+    game.clock.start(now);
+    game.round.start(now);
+    saveProgress();
+  }
+  $('ready').hidden = true;
+  updateHud();
+  beginTimer();
+  focusRow(game.round.nextOpen(-1));
+});
+
+function renderBoard(animate = false) {
+  const { round } = game;
   const board = $('board');
   board.replaceChildren();
-  game.round.slots.forEach((slot, i) => {
+  game.active = -1;
+  if (game.mode === 'survival') {
+    $('banner-flag').textContent = round.country.flag ?? '';
+    $('banner-name').textContent = round.country.name.toUpperCase();
+    $('banner-level').textContent = `Level ${game.survival.level}`;
+  }
+  round.slots.forEach((slot, i) => {
     const li = el('li', `row ${slot.status}`);
-    li.dataset.index = i;
     const main = el('div', 'row-main');
     const cat = el('div', 'cat');
-    cat.append(el('span', null, catLabel(slot.category)), el('span', 'pts', slot.points ? `+${slot.points}` : ''));
+    cat.append(el('span', 'cat-name', catLabel(slot.category)), el('span', 'pts', slot.points ? `+${slot.points}` : ''));
     const input = el('input');
     Object.assign(input, {
       type: 'text', autocomplete: 'off', spellcheck: false, enterKeyHint: 'next',
-      placeholder: `${slot.letter}…`, value: slot.answer ?? '', readOnly: slot.status !== 'open',
+      placeholder: slot.status === 'skipped' ? 'skipped' : `${slot.letter}…`,
+      value: slot.answer ?? '', readOnly: slot.status !== 'open',
     });
     input.setAttribute('autocorrect', 'off');
     input.setAttribute('autocapitalize', 'words');
     input.setAttribute('aria-label', `${catLabel(slot.category)} starting with ${slot.letter}`);
     input.addEventListener('keydown', (e) => onKey(e, i));
     input.addEventListener('input', () => { li.querySelector('.hint').textContent = ''; });
-    input.addEventListener('focus', () => li.classList.add('active'));
+    input.addEventListener('focus', () => { li.classList.add('active'); game.active = i; });
     input.addEventListener('blur', () => li.classList.remove('active'));
     main.append(cat, input, el('div', 'hint'));
     li.append(el('div', 'letter', slot.letter), main);
-    li.addEventListener('click', () => { if (slot.status === 'open') input.focus(); });
+    li.addEventListener('click', () => { if (round.slots[i].status === 'open') input.focus(); });
     board.append(li);
   });
+  if (animate) {
+    board.classList.remove('enter');
+    void board.offsetWidth;
+    board.classList.add('enter');
+  }
 }
 
 const rowAt = (i) => $('board').children[i];
+
 function focusRow(i) {
-  if (i < 0) return;
-  const input = rowAt(i).querySelector('input');
-  input.focus({ preventScroll: true });
-  rowAt(i).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (i < 0 || !rowAt(i)) return;
+  rowAt(i).querySelector('input').focus({ preventScroll: true });
+  // Keep the row visible below the sticky HUD.
+  const hud = document.querySelector('.hud').getBoundingClientRect().bottom;
+  const r = rowAt(i).getBoundingClientRect();
+  if (r.top < hud + 8) window.scrollBy({ top: r.top - hud - 8, behavior: 'smooth' });
+  else if (r.bottom > window.innerHeight - 8) window.scrollBy({ top: r.bottom - window.innerHeight + 8, behavior: 'smooth' });
 }
 
+const isRunning = () => game?.clock.started && !game.clock.stopped && game.round;
+
 function onKey(e, i) {
+  if (!isRunning()) return;
+  const { round } = game;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    return focusRow(round.nextOpen(i, e.key === 'ArrowDown' ? 1 : -1));
+  }
   if (e.key !== 'Enter') return;
   e.preventDefault();
-  const { round } = game;
-  if (!round.startedAt || round.finished) return;
   const input = e.target;
-  const li = rowAt(i);
   if (!input.value.trim()) return focusRow(round.nextOpen(i));
 
-  const res = round.submit(i, input.value);
+  const res = game.mode === 'survival' ? game.survival.submit(i, input.value) : round.submit(i, input.value);
   if (res.ok) {
+    if (res.typo) toast(`Close enough: ${res.match}`);
+    if (res.timeAdded) popTime(res.timeAdded);
+    if (res.countryDone) return onCountryDone(res.countryDone);
+    const li = rowAt(i);
     li.className = 'row solved';
     input.value = res.match;
     input.readOnly = true;
     li.querySelector('.pts').textContent = `+${res.points}`;
-    if (res.typo) toast(`Close enough: ${res.match}`);
     saveProgress();
     updateHud();
-    if (round.allSolved) return endRound();
+    if (round.done) return endGame();
     focusRow(round.nextOpen(i));
   } else if (res.reason !== 'closed') {
+    const li = rowAt(i);
+    const slot = round.slots[i];
     li.querySelector('.hint').textContent =
-      res.reason === 'letter' ? `Must start with ${round.slots[i].letter}` : `Not in our ${catLabel(round.slots[i].category)} list`;
+      res.reason === 'letter' ? `Must start with ${slot.letter}` : `Not in our ${catLabel(slot.category)} list`;
     li.classList.remove('shake');
     void li.offsetWidth;
     li.classList.add('shake');
@@ -164,46 +263,132 @@ function onKey(e, i) {
   }
 }
 
+/** Survival: a country is finished (solved or skipped through) – show the next one. */
+function onCountryDone({ round, allSolved, bonusTime }) {
+  const name = `${round.country.flag ?? ''} ${round.country.name}`;
+  if (allSolved) {
+    toast(`${name} complete! ${fmtSecs(bonusTime)}`, 1800);
+    setTimeout(() => popTime(bonusTime), 250);
+  } else {
+    toast(`${name} done – no bonus (letter skipped)`, 1800);
+  }
+  game.round = game.survival.round;
+  renderBoard(true);
+  updateHud();
+  focusRow(game.round.nextOpen(-1));
+}
+
+function popTime(seconds) {
+  const b = $('time-bonus');
+  b.textContent = fmtSecs(seconds);
+  b.classList.remove('pop');
+  void b.offsetWidth;
+  b.classList.add('pop');
+}
+
+// ---------- jokers ----------
+function renderJokers() {
+  if (game?.mode !== 'survival') return;
+  const { jokers } = game.survival;
+  $('joker-time-label').textContent = `+${CONFIG.survival.jokerSeconds} s`;
+  document.querySelectorAll('.joker').forEach((btn, k) => {
+    const type = btn.dataset.joker;
+    btn.querySelector('.j-count').textContent = jokers[type];
+    btn.querySelector('.j-key').textContent = `${isMac ? '⌥' : 'Alt+'}${k + 1}`;
+    btn.disabled = !isRunning() || !(jokers[type] > 0);
+  });
+}
+
+function useJoker(type) {
+  if (!isRunning() || game.mode !== 'survival') return;
+  const { round } = game;
+  // The row whose text field has focus; otherwise the last focused row; otherwise the first open row.
+  const inputs = [...$('board').querySelectorAll('input')];
+  let i = inputs.indexOf(document.activeElement);
+  if (i < 0) i = game.active;
+  if (i == null || i < 0 || round.slots[i]?.status !== 'open') i = round.nextOpen(-1);
+  const res = game.survival.useJoker(type, i);
+  if (!res.ok) return toast('No joker left');
+  if (type === 'time') {
+    popTime(res.timeAdded);
+    focusRow(i);
+  } else if (type === 'reroll') {
+    const li = rowAt(i);
+    li.querySelector('.cat-name').textContent = catLabel(res.category);
+    li.querySelector('input').setAttribute('aria-label', `${catLabel(res.category)} starting with ${round.slots[i].letter}`);
+    li.querySelector('.hint').textContent = '';
+    li.classList.remove('enter');
+    focusRow(i);
+  } else if (type === 'skip') {
+    if (res.countryDone) return onCountryDone(res.countryDone);
+    const li = rowAt(i);
+    li.className = 'row skipped';
+    const input = li.querySelector('input');
+    input.readOnly = true;
+    input.value = '';
+    input.placeholder = 'skipped';
+    focusRow(round.nextOpen(i));
+  }
+  updateHud();
+}
+
+document.querySelectorAll('.joker').forEach((btn) => {
+  // pointerdown + preventDefault keeps the text field focused, so the phone keyboard stays open.
+  btn.addEventListener('pointerdown', (e) => e.preventDefault());
+  btn.addEventListener('click', () => useJoker(btn.dataset.joker));
+});
+
+document.addEventListener('keydown', (e) => {
+  if (!e.altKey || game?.mode !== 'survival') return;
+  const k = { Digit1: 'reroll', Digit2: 'skip', Digit3: 'time' }[e.code];
+  if (k) { e.preventDefault(); useJoker(k); }
+});
+
+// ---------- timer & HUD ----------
+function beginTimer() {
+  stopTimer();
+  game.timer = setInterval(() => {
+    updateHud();
+    if (game.clock.left() <= 0) endGame();
+  }, 100);
+}
+function stopTimer() { if (game?.timer) clearInterval(game.timer); }
+
+function updateHud() {
+  const left = game.clock.left();
+  const full = game.mode === 'survival' ? Math.max(CONFIG.survival.barSeconds * 1000, left) : game.clock.ms;
+  $('timer-fill').style.width = `${Math.min(100, (left / full) * 100)}%`;
+  $('timer-text').textContent = fmtTime(left);
+  document.querySelector('.timer').classList.toggle('low', game.clock.started && left <= 10000);
+  $('btn-giveup').hidden = !isRunning();
+  $('game-score').textContent = game.mode === 'survival' ? game.survival.score : (game.round?.score ?? 0);
+  renderJokers();
+}
+
 function saveProgress() {
   if (game.mode !== 'daily') return;
   const r = game.round;
   save(`daily-progress.${today}`, {
-    startedAt: r.startedAt,
+    endsAt: game.clock.endsAt,
     lastSolveAt: r.lastSolveAt,
-    slots: r.slots.map(({ status, answer, points, typed }) => ({ status, answer, points, typed })),
+    slots: r.slots.map(({ status, answer, points }) => ({ status, answer, points })),
   });
 }
 
-function beginTimer() {
-  clearInterval(game.timer);
-  game.timer = setInterval(() => {
-    updateHud();
-    if (game.round.timeLeft() <= 0) endRound();
-  }, 100);
-}
-
-function updateHud() {
-  const r = game.round;
-  const left = r.timeLeft();
-  $('timer-fill').style.width = `${(left / r.duration) * 100}%`;
-  $('timer-text').textContent = fmtTime(left);
-  document.querySelector('.timer').classList.toggle('low', r.startedAt != null && left <= 10000);
-  $('game-score').textContent = r.score;
-}
-
-$('btn-start').addEventListener('click', () => {
-  game.round.start();
-  saveProgress();
-  $('ready').hidden = true;
-  beginTimer();
-  focusRow(0);
-});
-
-function endRound() {
-  const { round, mode, puzzle } = game;
-  clearInterval(game.timer);
-  round.finish();
+// ---------- end ----------
+function endGame() {
+  if (!game || game.clock.stopped) return;
+  stopTimer();
   document.activeElement?.blur();
+  $('toast').classList.remove('show');
+  if (game.mode === 'survival') return endSurvival();
+
+  const { round, mode, puzzle, clock } = game;
+  clock.stop();
+  if (round.allSolved) {
+    const sc = CONFIG.score;
+    round.bonus = sc.countryComplete + Math.floor(clock.left() / 1000) * sc.perSecondLeft;
+  }
   const result = {
     mode,
     date: today,
@@ -212,7 +397,7 @@ function endRound() {
     flag: round.country.flag ?? '',
     score: round.score,
     bonus: round.bonus,
-    timeLeft: round.timeLeft(),
+    timeLeft: clock.left(),
     slots: round.slots.map(({ letter, category, status, answer, points }) => ({ letter, category, status, answer, points })),
   };
   if (mode === 'daily') {
@@ -220,11 +405,63 @@ function endRound() {
     try { localStorage.removeItem(`cl.daily-progress.${today}`); } catch { /* ignore */ }
     recordDailyPlayed(today);
   }
-  showResult(result);
+  showDailyResult(result);
 }
 
-// ---------- result ----------
-function showResult(result) {
+function endSurvival() {
+  const s = game.survival;
+  s.finish();
+  const rounds = [...s.history, s.round].filter(Boolean);
+  const result = {
+    score: s.score,
+    level: s.level,
+    completed: s.completed,
+    words: s.words,
+    date: today,
+    countries: rounds.map((r) => ({ name: r.country.name, flag: r.country.flag ?? '', solved: r.solvedCount, total: r.slots.length, all: r.allSolved, score: r.score })),
+    last: s.round && !s.round.done
+      ? s.round.slots.map(({ letter, category, status, answer, points }) => ({ letter, category, status, answer, points }))
+      : [],
+    lastName: s.round?.country.name,
+  };
+  const best = load('survival.best');
+  const isBest = !best || result.score > best.score;
+  if (isBest && result.score > 0) save('survival.best', { score: result.score, completed: result.completed, words: result.words, level: result.level, date: today });
+  const stats = load('survival.stats', { games: 0, words: 0, completed: 0 });
+  save('survival.stats', { games: stats.games + 1, words: stats.words + result.words, completed: stats.completed + result.completed });
+  showSurvivalResult(result, isBest && result.score > 0, best);
+}
+
+// ---------- result screens ----------
+function resetResult() {
+  for (const id of ['result-best', 'result-stats', 'result-trail-card', 'share-row', 'share-preview', 'result-board-label', 'fact-card']) $(id).hidden = true;
+  $('result-board').replaceChildren();
+  $('next-daily').textContent = '';
+}
+
+function renderResultRows(slots) {
+  const board = $('result-board');
+  board.replaceChildren();
+  for (const s of slots) {
+    const li = el('li', `row ${s.status === 'solved' ? 'solved' : 'missed'}`);
+    const main = el('div', 'row-main');
+    const cat = el('div', 'cat');
+    cat.append(el('span', null, catLabel(s.category)), el('span', 'pts', s.points ? `+${s.points}` : ''));
+    main.append(cat);
+    if (s.status === 'solved') {
+      main.append(el('div', 'answer', s.answer));
+    } else {
+      const p = el('div', 'examples', s.status === 'skipped' ? 'skipped · e.g. ' : 'e.g. ');
+      p.append(el('b', null, examplesFor(s.category, s.letter).join(', ')));
+      main.append(p);
+    }
+    li.append(el('div', 'letter', s.letter), main);
+    board.append(li);
+  }
+}
+
+function showDailyResult(result) {
+  resetResult();
   const solved = result.slots.filter((s) => s.status === 'solved').length;
   const total = result.slots.length;
   const country = data.countries.find((c) => c.name === result.name);
@@ -234,7 +471,7 @@ function showResult(result) {
   $('result-score').textContent = result.score;
   $('result-summary').textContent =
     solved === total
-      ? `All ${total} letters with ${Math.floor(result.timeLeft / 1000)}s left · +${result.bonus} bonus`
+      ? `All ${total} letters with ${Math.floor(result.timeLeft / 1000)} s left · +${result.bonus} bonus`
       : `${solved} of ${total} letters solved`;
 
   const isDaily = result.mode === 'daily';
@@ -245,31 +482,13 @@ function showResult(result) {
     $('result-streak').textContent = streak ? `🔥 ${streak}` : '';
     $('share-preview').textContent = shareText(result, streak);
   }
+  renderResultRows(result.slots);
 
-  const board = $('result-board');
-  board.replaceChildren();
-  for (const s of result.slots) {
-    const li = el('li', `row ${s.status === 'solved' ? 'solved' : 'missed'}`);
-    const main = el('div', 'row-main');
-    const cat = el('div', 'cat');
-    cat.append(el('span', null, catLabel(s.category)), el('span', 'pts', s.points ? `+${s.points}` : ''));
-    main.append(cat);
-    if (s.status === 'solved') {
-      main.append(el('div', 'answer', s.answer));
-    } else {
-      const ex = (data.categories[s.category].byLetter[s.letter] ?? []).slice(0, CONFIG.examples).map((e) => e.name);
-      const p = el('div', 'examples', 'e.g. ');
-      p.append(el('b', null, ex.join(', ')));
-      main.append(p);
-    }
-    li.append(el('div', 'letter', s.letter), main);
-    board.append(li);
-  }
-
-  $('fact-text').textContent = country?.fact ?? '';
-  const dl = $('fact-list');
-  dl.replaceChildren();
-  if (country) {
+  if (country?.fact || country?.capital) {
+    $('fact-card').hidden = false;
+    $('fact-text').textContent = country.fact ?? '';
+    const dl = $('fact-list');
+    dl.replaceChildren();
     const facts = [
       ['Capital', country.capital],
       ['Population', country.population ? `${(country.population / 1e6).toFixed(country.population < 1e7 ? 1 : 0)} million` : null],
@@ -279,8 +498,67 @@ function showResult(result) {
     for (const [k, v] of facts) if (v) dl.append(el('dt', null, k), el('dd', null, v));
   }
 
-  const ms = Date.parse(`${utcDateString(new Date(Date.now() + 86400000))}T00:00:00Z`) - Date.now();
-  $('next-daily').textContent = isDaily ? `Next daily country in ${Math.floor(ms / 3600000)}h ${Math.floor((ms % 3600000) / 60000)}m` : '';
+  if (isDaily) {
+    const ms = Date.parse(`${utcDateString(new Date(Date.now() + 86400000))}T00:00:00Z`) - Date.now();
+    $('next-daily').textContent = `Next daily country in ${Math.floor(ms / 3600000)} h ${Math.floor((ms % 3600000) / 60000)} min`;
+  }
+  $('btn-again').textContent = 'Play random country';
+  $('btn-again').onclick = startPractice;
+  show('result');
+}
+
+function showSurvivalResult(result, isBest, prevBest) {
+  resetResult();
+  $('result-label').textContent = 'Survival · Game over';
+  $('result-flag').textContent = '⏱️';
+  $('result-name').textContent = `Level ${result.level}`;
+  $('result-score').textContent = result.score;
+  $('result-best').hidden = !isBest;
+  $('result-summary').textContent = isBest
+    ? (prevBest ? `Previous best: ${prevBest.score}` : '')
+    : `Highscore: ${prevBest.score}`;
+
+  const stats = $('result-stats');
+  stats.hidden = false;
+  stats.replaceChildren();
+  for (const [v, k] of [
+    [result.completed, result.completed === 1 ? 'country' : 'countries'],
+    [result.words, result.words === 1 ? 'word' : 'words'],
+    [result.level, 'level'],
+  ]) {
+    const d = el('div', 'stat');
+    d.append(el('b', null, v), el('span', null, k));
+    stats.append(d);
+  }
+
+  $('share-row').hidden = false;
+  $('share-preview').hidden = false;
+  $('result-streak').textContent = '';
+  $('share-preview').textContent = survivalShareText(result);
+
+  if (result.countries.length) {
+    $('result-trail-card').hidden = false;
+    const trail = $('result-trail');
+    trail.replaceChildren();
+    for (const c of result.countries) {
+      const li = el('li');
+      li.append(
+        el('span', null, c.all ? '✅' : '⬜'),
+        el('span', null, `${c.flag} ${c.name}`),
+        el('span', 'muted', `${c.solved}/${c.total}`),
+        el('span', 't-score', `${c.score} pts`),
+      );
+      trail.append(li);
+    }
+  }
+
+  if (result.last.length) {
+    $('result-board-label').hidden = false;
+    $('result-board-label').textContent = `Missing in ${result.lastName}`;
+    renderResultRows(result.last);
+  }
+  $('btn-again').textContent = 'Play survival again';
+  $('btn-again').onclick = startSurvival;
   show('result');
 }
 
@@ -293,20 +571,16 @@ $('btn-share').addEventListener('click', async () => {
 // ---------- navigation ----------
 $('btn-daily').addEventListener('click', startDaily);
 $('btn-practice').addEventListener('click', startPractice);
-$('btn-again').addEventListener('click', startPractice);
+$('btn-survival').addEventListener('click', startSurvival);
 $('btn-home').addEventListener('click', renderHome);
 $('btn-giveup').addEventListener('click', () => {
-  if (!game.round.startedAt) return renderHome();
-  if (confirm('Finish this round now?')) endRound();
+  if (!isRunning()) return renderHome();
+  if (confirm(game.mode === 'survival' ? 'End this run?' : 'Finish this round now?')) endGame();
 });
 $('btn-quit').addEventListener('click', () => {
-  if (!game.round.startedAt || game.round.finished) return renderHome();
-  if (game.mode === 'daily') {
-    // Daily keeps running in the background; you can continue from the menu.
-    clearInterval(game.timer);
-    return renderHome();
-  }
-  if (confirm('Quit this round?')) { clearInterval(game.timer); renderHome(); }
+  if (!isRunning()) return renderHome();
+  if (game.mode === 'daily') return renderHome(); // the daily clock keeps running; continue from the menu
+  if (confirm('Quit this game? It will not be saved.')) { game.clock.stop(); renderHome(); }
 });
 
 // ---------- boot ----------
@@ -319,3 +593,4 @@ loadData()
   .catch((err) => {
     $('loading').textContent = `Could not load the game data (${err.message}). Start the game with "npm start".`;
   });
+

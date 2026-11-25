@@ -7,7 +7,27 @@ export const CONFIG = {
 
   // Country name length (letters only, spaces skipped).
   daily: { minLetters: 4, maxLetters: 10, seconds: 90 },
-  survival: { minLetters: 3, maxLetters: 15, startSeconds: 15 },
+  survival: {
+    minLetters: 3,
+    maxLetters: 15,
+    startSeconds: 15,
+    // Countries start short and get longer: max letters = startMaxLetters + (level-1) * lettersPerLevel
+    startMaxLetters: 6,
+    lettersPerLevel: 1,
+    // Time bonuses (seconds). They shrink by `bonusDecay` (6 %) per level, down to the minimum.
+    wordBonus: 10,
+    wordBonusMin: 4,
+    countryBonus: 20,
+    countryBonusMin: 8,
+    bonusDecay: 0.06,
+    // Jokers per game
+    jokers: { reroll: 1, skip: 1, time: 1 },
+    jokerSeconds: 10,
+    // Extra points for a complete country, per level above 1 (on top of score.countryComplete)
+    levelPoints: 20,
+    // The timer bar is full at this many seconds
+    barSeconds: 30,
+  },
 
   // Answer checking: allow `typoDistance` edits for answers with at least `typoMinLength` letters.
   typoMinLength: 6,
