@@ -167,3 +167,17 @@ test('"Next" skips the round for a heart and shows hints', () => {
   assert.equal(g.history[0].examples.length, 3);
   assert.equal(g.submit(g.fits[0].n, 10).reason, 'closed');
 });
+
+test('share: the challenge is the toughest round you solved', async () => {
+  const { toughestRound, dailyShareText } = await import('../js/share.js');
+  const history = [
+    { ok: true, word: 'Dog', rules: ['An animal'], kinds: ['meaning'], known: 300, portable: true },
+    { ok: true, word: 'Giraffe', rules: ['An animal', 'Contains the letter “G”'], kinds: ['meaning', 'letters'], known: 40, portable: true },
+    { ok: false, rules: ['An animal', 'No letter “E”', 'At least 7 letters'], kinds: ['meaning', 'letters', 'length'], known: 12, portable: true },
+    { ok: true, word: 'Eagle', rules: ['Starts with the last letter of your last word (“E”)'], kinds: ['letters'], known: 5, portable: false },
+  ];
+  assert.equal(toughestRound(history).word, 'Giraffe');
+  assert.equal(toughestRound(history.filter((h) => !h.ok)).known, 12, 'nothing solved → the toughest miss');
+  const text = dailyShareText({ number: 3, won: true, score: 120, rounds: [true, true, false, true], history }, 0);
+  assert.match(text, /^Rule Stack #3 ✅ · 120 pts\n🟩🟩🟥🟩\n\nMy toughest round – can you find a word\?\n🟪 An animal\n🟦 Contains the letter “G”$/);
+});

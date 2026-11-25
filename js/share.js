@@ -1,14 +1,45 @@
 import { CONFIG } from './config.js';
 
+const KIND_EMOJI = { meaning: '🟪', letters: '🟦', length: '🟧' };
+
+/**
+ * The round to share as a challenge: the toughest one you solved (fewest well-known words fit),
+ * or – if you solved none – the toughest one you missed. Only rounds that make sense on their own.
+ */
+export function toughestRound(history) {
+  const pool = history.filter((h) => h.rules?.length && h.portable !== false);
+  const solved = pool.filter((h) => h.ok);
+  const list = solved.length ? solved : pool;
+  if (!list.length) return null;
+  const size = (h) => h.known ?? h.possible ?? Infinity;
+  return list.reduce((a, b) => (size(b) < size(a) ? b : a));
+}
+
+function challengeLines(history) {
+  const t = toughestRound(history);
+  if (!t) return [];
+  return [
+    t.ok ? 'My toughest round – can you find a word?' : 'This one got me – can you find a word?',
+    ...t.rules.map((r, i) => `${KIND_EMOJI[t.kinds?.[i]] ?? '▪️'} ${r}`),
+  ];
+}
+
 export function dailyShareText(result, streak, cfg = CONFIG) {
   const grid = result.rounds.map((ok) => (ok ? '🟩' : '🟥')).join('');
-  const parts = [`${grid}`, `${result.score} pts`];
-  if (streak > 0) parts.push(`🔥${streak}`);
-  return `${cfg.gameName} #${result.number} ${result.won ? '✅' : '❌'}\n${parts.join(' · ')}`;
+  return [
+    `${cfg.gameName} #${result.number} ${result.won ? '✅' : '❌'} · ${result.score} pts`,
+    `${grid}${streak > 0 ? ` 🔥${streak}` : ''}`,
+    '',
+    ...challengeLines(result.history ?? []),
+  ].join('\n').trim();
 }
 
 export function survivalShareText(result, cfg = CONFIG) {
-  return `${cfg.gameName} · Survival\n🧩 Round ${result.round} · ${result.words} ${result.words === 1 ? 'word' : 'words'} · ${result.score} pts`;
+  return [
+    `${cfg.gameName} · Survival – round ${result.round} · ${result.score} pts`,
+    '',
+    ...challengeLines(result.history ?? []),
+  ].join('\n').trim();
 }
 
 function copyFallback(text) {

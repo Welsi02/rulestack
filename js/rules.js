@@ -141,6 +141,14 @@ const MAKERS = {
 
 const LETTER_MAKERS = Object.keys(MAKERS).filter((k) => k !== 'category');
 
+/** What a rule looks at – shown as a coloured label: 'meaning' | 'letters' | 'length'. */
+export function ruleKind(rule) {
+  if (rule.semantic) return 'meaning';
+  return rule.group === 'length' ? 'length' : 'letters';
+}
+
+export const KIND_LABEL = { meaning: 'Meaning', letters: 'Letters', length: 'Length' };
+
 export function ruleText(rule, ctx) {
   return typeof rule.text === 'function' ? rule.text(ctx) : rule.text;
 }

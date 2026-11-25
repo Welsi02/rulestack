@@ -3,7 +3,7 @@
 //   Survival: endless, rules are picked on the fly and get harder.
 //   Daily:    a fixed sequence of rounds (the same for everyone); finish them all to win.
 import { normalize } from './normalize.js';
-import { chooseNextRules, solutions, ruleText } from './rules.js';
+import { chooseNextRules, solutions, ruleText, ruleKind } from './rules.js';
 
 export class RuleStackGame {
   /**
@@ -94,7 +94,7 @@ export class RuleStackGame {
     this.score += points;
     this.words++;
     this.used.add(n);
-    this.history.push({ round: this.round, rules: this.ruleTexts(), ok: true, word: item.show, points, rare, possible: this.fits.length });
+    this.history.push({ ...this.roundInfo(), ok: true, word: item.show, points, rare });
     this.prev = item;
     this.resolved = true;
     return { ok: true, points, item, rare };
@@ -105,13 +105,25 @@ export class RuleStackGame {
     if (this.resolved) return;
     this.lives--;
     this.resolved = true;
-    this.history.push({ round: this.round, rules: this.ruleTexts(), ok: false, skipped, possible: this.fits.length, examples: this.examples() });
+    this.history.push({ ...this.roundInfo(), ok: false, skipped, examples: this.examples() });
   }
 
   /** Nothing comes to mind: give up this round for a life. */
   skip() { this.timeout(true); }
 
   ruleTexts() { return this.rules.map((r) => ruleText(r, this.ctx)); }
+
+  /** What gets remembered about a round. `portable` = makes sense on its own (for sharing as a challenge). */
+  roundInfo() {
+    return {
+      round: this.round,
+      rules: this.ruleTexts(),
+      kinds: this.rules.map(ruleKind),
+      possible: this.fits.length,
+      known: this.knownFits,
+      portable: this.rules.every((r) => !r.needsPrev),
+    };
+  }
 
   /** A few well-known answers that would have fitted. */
   examples(count = 3) {

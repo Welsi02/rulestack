@@ -12,7 +12,8 @@
   <meta property="og:title" content="Rule Stack">
   <meta property="og:description" content="One word. More and more rules. A new daily puzzle every day.">
   <title>Rule Stack</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -24,11 +25,12 @@
         <button class="icon-btn" id="btn-stats" aria-label="Statistics" title="Statistics">📊</button>
       </div>
       <header class="home-head">
+        <img class="logo" src="img/logo.svg" alt="" width="76" height="76">
         <h1>Rule Stack</h1>
         <p class="tagline">One word. More and more rules.</p>
       </header>
 
-      <div class="card">
+      <div class="card mode-card">
         <div class="card-row">
           <div>
             <div class="eyebrow" id="home-daily-label">Daily</div>
@@ -36,11 +38,12 @@
           </div>
           <div class="streak" id="home-streak" title="Daily streak">🔥 0</div>
         </div>
+        <div class="k-strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <p class="muted" id="home-daily-info"></p>
         <button class="btn primary" id="btn-daily">Play daily</button>
       </div>
 
-      <div class="card">
+      <div class="card mode-card">
         <div class="card-row">
           <div>
             <div class="eyebrow">Survival</div>
@@ -49,7 +52,7 @@
           <div class="streak" id="home-best" title="Highscore"></div>
         </div>
         <p class="muted">Endless rounds. The rules get tougher and the clock gets shorter.</p>
-        <button class="btn primary" id="btn-survival">Play survival</button>
+        <button class="btn" id="btn-survival">Play survival</button>
       </div>
 
       <button class="btn ghost" id="btn-help-2">How to play</button>
@@ -75,17 +78,16 @@
         </div>
       </div>
 
-      <div id="rs-intro" class="ready static">
+      <div id="rs-intro" class="intro">
+        <img class="logo" src="img/logo.svg" alt="" width="64" height="64">
         <div class="ready-title" id="rs-intro-title"></div>
-        <div class="muted ready-info">
-          <ul id="rs-intro-list"></ul>
-          <p class="best" id="rs-intro-best"></p>
-        </div>
+        <ul id="rs-intro-list"></ul>
+        <p class="best" id="rs-intro-best"></p>
         <button class="btn primary" id="rs-start">Start</button>
       </div>
 
       <div id="rs-play" hidden>
-        <ol class="rules" id="rs-rules"></ol>
+        <div class="stack" id="rs-stack"><ol class="rules" id="rs-rules"></ol></div>
         <div class="rs-input-wrap" id="rs-input-wrap">
           <input id="rs-input" type="text" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" enterkeyhint="go" placeholder="Type a word…" aria-label="Your word">
           <div class="rs-word" id="rs-word"></div>
@@ -99,11 +101,17 @@
       <div id="rs-over" hidden>
         <div class="result-head">
           <div class="eyebrow" id="rs-over-label"></div>
-          <div class="result-country" id="rs-over-title"></div>
+          <div class="result-title" id="rs-over-title"></div>
           <div class="result-score"><span id="rs-final">0</span><small> pts</small></div>
+          <div class="dots" id="rs-over-dots"></div>
           <div class="new-best" id="rs-newbest" hidden>🏆 New highscore!</div>
           <div class="muted" id="rs-summary"></div>
         </div>
+        <section class="challenge" id="rs-challenge" hidden>
+          <div class="eyebrow" id="rs-challenge-label">Your toughest round</div>
+          <div class="stack"><ol class="rules" id="rs-challenge-rules"></ol></div>
+          <p class="found" id="rs-challenge-found"></p>
+        </section>
         <div class="share-row">
           <button class="btn primary" id="rs-share">Share result</button>
           <div class="streak big" id="rs-streak"></div>
@@ -131,12 +139,12 @@
       <div class="card tut">
         <div class="tut-step">1</div>
         <p>Type <b>one word</b> that fits <b>every rule</b> and press <kbd>Enter</kbd>. Rules light up green while you type.</p>
-        <ol class="rules demo">
-          <li class="rule ok"><span class="num">1</span><span>Contains the letter “B”</span><span class="state">✓</span></li>
-          <li class="rule ok"><span class="num">2</span><span>An animal</span><span class="state">✓</span></li>
-          <li class="rule"><span class="num">3</span><span>At least 7 letters <span class="new">NEW</span></span><span class="state">·</span></li>
-        </ol>
-        <div class="rs-input-wrap demo"><input value="rabbit" readonly tabindex="-1" aria-label="Example"><div class="rs-word yes">real word ✓</div></div>
+        <div class="stack"><ol class="rules">
+          <li class="rule k-letters ok"><span class="kind">Letters</span><span class="txt">Contains the letter “B”</span><span class="state">✓</span></li>
+          <li class="rule k-meaning ok"><span class="kind">Meaning</span><span class="txt">An animal</span><span class="state">✓</span></li>
+          <li class="rule k-length"><span class="kind">Length</span><span class="txt">At least 7 letters <span class="new">NEW</span></span><span class="state">✓</span></li>
+        </ol></div>
+        <div class="rs-input-wrap"><input value="rabbit" readonly tabindex="-1" aria-label="Example"><div class="rs-word yes">real word ✓</div></div>
         <p class="muted">“rabbit” fits rules 1 and 2, but has only 6 letters – “buffalo” would work.</p>
       </div>
 
@@ -157,7 +165,7 @@
 
       <div class="card tut">
         <div class="tut-step">📅</div>
-        <p><b>Daily:</b> six rounds, the same for everyone. Get through all six to solve it, keep your 🔥 streak and share your result.</p>
+        <p><b>Daily:</b> six rounds, the same for everyone. Get through all six to solve it – then share your toughest round and see if your friends can crack it.</p>
       </div>
 
       <div class="card tut">
