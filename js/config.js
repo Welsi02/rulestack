@@ -55,6 +55,9 @@ export const CONFIG = {
     minKnown: 8,
     knownRank: 15000,         // the 15,000 most common English words count as "well-known"
     knownPerLetter: 40,       // and the 40 most famous names per letter in each category
+    // A common English word ("miss", "soon") only counts for a category if it is among the
+    // first N entries of that category for its letter ("will" as a first name: yes).
+    commonWordCategoryLimit: 150,
     semanticWeight: 0.35,     // share of meaning rules ("An animal") vs. letter rules
     candidates: 40,           // rules tried per round when picking the next one
     // Points per word: rules × pointsPerRule + letters × pointsPerLetter + speed (up to speedMax)

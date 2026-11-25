@@ -7,22 +7,23 @@ const pick = (list, rand) => list[Math.floor(rand() * list.length)];
 
 /**
  * Every answer the game knows: real English words + names from the category data.
- * item = { n: 'rabbit', show: 'rabbit', known: true, rank: 1234, cats: ['animal'] | null }
+ * item = { n: 'rabbit', show: 'rabbit', known: true, rank: 1234, wordRank: 1234,
+ *          cats: ['animal'] | null, catRank: { animal: 12 } | null }
  */
 export function buildUniverse(words, data, cfg) {
   const map = new Map();
-  const add = (n, show, rank, known, cat) => {
+  const add = (n, show, rank, known) => {
     let it = map.get(n);
     if (!it) {
-      it = { n, show, rank, known, cats: null };
+      it = { n, show, rank, wordRank: Infinity, known, cats: null, catRank: null };
       map.set(n, it);
     } else {
       if (known) it.known = true;
       if (rank < it.rank) it.rank = rank;
     }
-    if (cat && !(it.cats ??= []).includes(cat)) it.cats.push(cat);
+    return it;
   };
-  words.ranked.split(' ').forEach((w, i) => add(w, w, i, i < cfg.knownRank));
+  words.ranked.split(' ').forEach((w, i) => { add(w, w, i, i < cfg.knownRank).wordRank = i; });
   words.other.split(' ').forEach((w) => add(w, w, 1e6, false));
   for (const id of Object.keys(SEMANTIC)) {
     const cat = data.categories[id];
@@ -35,8 +36,18 @@ export function buildUniverse(words, data, cfg) {
           const n = normalize(f);
           if (!/^[a-z]{2,}$/.test(n)) continue;
           const main = f === e.name;
+          const catRank = main ? i : 1e5 + i;
+          // An everyday English word only counts for a category if it is a well-known member of it:
+          // "Will" is a first name, but "miss" or "soon" are not – even if some list contains them.
+          const existing = map.get(n);
+          if (existing && existing.wordRank < cfg.knownRank && i >= cfg.commonWordCategoryLimit) continue;
           // Alternative names are accepted but never count as well-known or appear as examples first.
-          add(n, f, main ? 300 + i * 60 : 1e5 + i, main && i < cfg.knownPerLetter, id);
+          const it = add(n, f, main ? 300 + i * 60 : 1e5 + i, main && i < cfg.knownPerLetter);
+          if (!(it.cats ??= []).includes(id)) it.cats.push(id);
+          it.catRank ??= {};
+          it.catRank[id] = Math.min(it.catRank[id] ?? Infinity, catRank);
+          // Show names capitalised ("Paris", not "paris").
+          if (main && it.show === n && f !== n) it.show = f;
         }
       });
     }
@@ -109,7 +120,7 @@ const MAKERS = {
   unique: () => ({ key: 'unique', group: 'double', text: 'No letter appears twice', test: (it) => new Set(it.n).size === it.n.length }),
   category: (rand) => {
     const id = pick(Object.keys(SEMANTIC), rand);
-    return { key: `cat:${id}`, group: 'category', semantic: true, text: SEMANTIC[id], test: (it) => !!it.cats?.includes(id) };
+    return { key: `cat:${id}`, group: 'category', semantic: true, cat: id, text: SEMANTIC[id], test: (it) => !!it.cats?.includes(id) };
   },
   // Rules that look at your previous answer.
   chain: () => ({
@@ -177,7 +188,13 @@ export function chooseNextRules(items, active, ctx, round, rand, cfg) {
   return { rules: [...keep, choice.rule], dropped, rule: choice.rule };
 }
 
-/** All answers that fit the rules, most common first. */
+/**
+ * All answers that fit the rules, best examples first: with a meaning rule ("A first name")
+ * the most famous members of that category, otherwise the most common words.
+ */
 export function solutions(items, rules, ctx) {
-  return items.filter((it) => rules.every((r) => r.test(it, ctx))).sort((a, b) => a.rank - b.rank);
+  const fits = items.filter((it) => rules.every((r) => r.test(it, ctx)));
+  const sem = rules.find((r) => r.semantic);
+  const key = sem ? (it) => it.catRank?.[sem.cat] ?? Infinity : (it) => it.rank;
+  return fits.sort((a, b) => key(a) - key(b));
 }

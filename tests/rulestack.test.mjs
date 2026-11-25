@@ -76,3 +76,22 @@ test('game: running out of time costs a life; three and it is over', () => {
   assert.equal(g.over, true);
   assert.ok(g.history.every((h) => !h.ok && h.examples.length > 0));
 });
+
+test('everyday words only count for a category if they really belong there', () => {
+  const cats = (w) => universe.get(w)?.cats ?? [];
+  assert.ok(cats('will').includes('first-name'));
+  assert.ok(cats('grace').includes('first-name'));
+  assert.ok(!cats('miss').includes('first-name'));
+  assert.ok(!cats('soon').includes('first-name'));
+  assert.ok(cats('cook').includes('job'), 'alternative name of a famous entry');
+  assert.ok(cats('lion').includes('animal'));
+});
+
+test('examples for a meaning rule are famous members of that category', () => {
+  const rules = [
+    { semantic: true, cat: 'first-name', test: (it) => !!it.cats?.includes('first-name') },
+    { test: (it) => it.n.length === 4 },
+  ];
+  const top = solutions(items, rules, {}).slice(0, 5).map((it) => it.n);
+  for (const n of top) assert.ok(universe.get(n).catRank['first-name'] < 150, n);
+});
