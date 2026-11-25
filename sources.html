@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Data sources – Country Letters</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .doc h1 { font-size: 1.6rem; margin: 8px 0 0; }
+    .doc h2 { font-size: 1.05rem; margin: 0; }
+    .doc p, .doc li { margin: 0; font-size: .95rem; }
+    .doc ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+    .doc a { color: var(--accent); }
+    .doc .lic { font-size: .8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  </style>
+</head>
+<body>
+  <main id="app" class="screen doc">
+    <p><a href="./">← Back to the game</a></p>
+    <h1>Data sources</h1>
+    <p class="muted">All answers are checked against local word lists that were built from the open data sources below. The data was cleaned, filtered and merged; mistakes are ours, not the sources'.</p>
+
+    <section class="card">
+      <h2>Countries, capitals and country facts</h2>
+      <div class="lic">ODbL 1.0</div>
+      <p>Country names, alternative spellings, capitals, currencies, languages, regions and borders from
+        <a href="https://github.com/mledoze/countries">mledoze/countries</a> by Mohammed Le Doze, licensed under the
+        <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>.
+        The derived country data in this game (<code>data/countries.json</code>, <code>data/categories/country.json</code>, <code>data/categories/capital.json</code>) is likewise available under the ODbL.</p>
+    </section>
+
+    <section class="card">
+      <h2>Cities and populations</h2>
+      <div class="lic">CC BY 4.0</div>
+      <p>City names (all cities with more than 15,000 inhabitants) and country populations from
+        <a href="https://www.geonames.org/">GeoNames</a>, licensed under
+        <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a>. Modified: filtered and reduced to names.</p>
+    </section>
+
+    <section class="card">
+      <h2>Rivers, animals, dog breeds, fruit &amp; vegetables, chemical elements, first names, jobs</h2>
+      <div class="lic">CC0</div>
+      <p>From <a href="https://www.wikidata.org/">Wikidata</a>, available under
+        <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a> (public domain).
+        The number of Wikipedia language versions of an item is used to order answers by how well-known they are.</p>
+    </section>
+
+    <section class="card">
+      <h2>First names</h2>
+      <div class="lic">Public domain</div>
+      <p>Frequency-ranked first names from the
+        <a href="https://www.census.gov/topics/population/genealogy/data/1990_census.html">U.S. Census Bureau 1990 name files</a> (U.S. government work, public domain), combined with given names from Wikidata.</p>
+    </section>
+
+    <section class="card">
+      <h2>Jobs</h2>
+      <div class="lic">CC BY 4.0</div>
+      <p>This site includes information from the <a href="https://www.onetcenter.org/database.html">O*NET 31.0 Database</a>
+        by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> license. O*NET® is a trademark of USDOL/ETA.
+        Country Letters has modified all or some of this information (only short job titles are used).
+        USDOL/ETA has not approved, endorsed, or tested these modifications.</p>
+    </section>
+
+    <section class="card">
+      <h2>Hand-made lists</h2>
+      <p>Additional common answers, alternative spellings and the short fun facts were written for this game.</p>
+    </section>
+
+    <section class="card">
+      <h2>Flags</h2>
+      <p>Flags are shown as Unicode emoji, drawn by your device's emoji font.</p>
+    </section>
+  </main>
+</body>
+</html>

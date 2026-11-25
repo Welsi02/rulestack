@@ -236,3 +236,5 @@ kbd { font: inherit; font-size: .85em; border: 1px solid var(--line); border-bot
   #app { max-width: 560px; padding-top: 32px; }
   .home-head h1 { font-size: 2.4rem; }
 }
+.footer-links { text-align: center; font-size: .85rem; margin: 8px 0 0; }
+.footer-links a { color: var(--muted); }

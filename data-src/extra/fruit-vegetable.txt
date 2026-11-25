@@ -1,4 +1,4 @@
-# Fruit/Vegetable
+# Curated extra answers (merged with the downloaded data). One per line: Name | alternative | ...
 Apple
 Banana
 Orange

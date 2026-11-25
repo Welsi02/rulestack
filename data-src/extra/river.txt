@@ -1,4 +1,4 @@
-# River
+# Curated extra answers (merged with the downloaded data). One per line: Name | alternative | ...
 Nile
 Amazon
 Mississippi

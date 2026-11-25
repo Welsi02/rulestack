@@ -1,0 +1,42 @@
+# Words that the data sources contain but that should NOT count as answers.
+# Format: category-id: word
+animal: animal
+animal: animals
+animal: Animalia
+animal: vertebrate
+animal: invertebrate
+animal: mammal
+animal: mammals
+animal: insect
+animal: insects
+animal: reptile
+animal: amphibian
+fruit-vegetable: fruit
+fruit-vegetable: vegetable
+fruit-vegetable: berry
+fruit-vegetable: root vegetable
+fruit-vegetable: leaf vegetable
+fruit-vegetable: dried fruit
+fruit-vegetable: fruit vegetable
+fruit-vegetable: tropical fruit
+fruit-vegetable: drupe
+fruit-vegetable: pome
+job: occupation
+job: profession
+job: job
+job: refugee
+job: student
+job: hero
+job: slave
+job: unemployed
+job: retired
+dog-breed: dog
+dog-breed: dog breed
+river: river
+first-name: Unknown
+animal: amphibians
+animal: arthropod
+animal: arthropods
+animal: chordate
+animal: chordates
+animal: bilateria

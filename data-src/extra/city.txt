@@ -1,27 +1,27 @@
-# City (capitals count as City; build script merges capital.txt into this list)
+# Curated extra answers (merged with the downloaded data). One per line: Name | alternative | ...
 New York | New York City | NYC
 Los Angeles | LA
 Shanghai
 Istanbul
 Mumbai | Bombay
-Sao Paulo
+São Paulo
 Karachi
 Osaka
 Chicago
 Hong Kong
 Barcelona
 Milan | Milano
-Munich | Munchen
+Munich | München
 Hamburg
 Frankfurt
-Cologne | Koln
-Dusseldorf
+Cologne | Köln
+Düsseldorf
 Stuttgart
 Dresden
 Leipzig
 Bremen
 Hanover | Hannover
-Nuremberg | Nurnberg
+Nuremberg | Nürnberg
 Bonn
 Heidelberg
 Zurich

@@ -4,7 +4,10 @@
   "type": "module",
   "scripts": {
     "start": "node scripts/serve.mjs",
-    "build:mini": "node scripts/build-mini.mjs",
+    "data": "node scripts/fetch.mjs && node scripts/build.mjs && node scripts/coverage.mjs",
+    "data:fetch": "node scripts/fetch.mjs",
+    "data:build": "node scripts/build.mjs && node scripts/coverage.mjs",
+    "data:coverage": "node scripts/coverage.mjs",
     "test": "node --test tests/"
   }
 }

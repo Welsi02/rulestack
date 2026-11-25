@@ -1,4 +1,4 @@
-# Capital
+# Curated extra answers (merged with the downloaded data). One per line: Name | alternative | ...
 London
 Paris
 Berlin
@@ -77,7 +77,7 @@ Djibouti
 Asmara
 Lima
 Santiago
-Bogota
+Bogotá
 Caracas
 Quito
 La Paz

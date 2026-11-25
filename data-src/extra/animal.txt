@@ -1,4 +1,4 @@
-# Animal
+# Curated extra answers (merged with the downloaded data). One per line: Name | alternative | ...
 Lion
 Tiger
 Elephant

@@ -492,7 +492,7 @@ function showDailyResult(result) {
     const facts = [
       ['Capital', country.capital],
       ['Population', country.population ? `${(country.population / 1e6).toFixed(country.population < 1e7 ? 1 : 0)} million` : null],
-      ['Currency', country.currency],
+      [country.currencies?.length > 1 ? 'Currencies' : 'Currency', country.currencies?.join(', ') ?? country.currency],
       [country.languages?.length > 1 ? 'Languages' : 'Language', country.languages?.join(', ')],
     ];
     for (const [k, v] of facts) if (v) dl.append(el('dt', null, k), el('dd', null, v));

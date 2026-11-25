@@ -1,4 +1,4 @@
-# Country – one entry per line: Name | alternative | alternative
+# Curated extra answers (merged with the downloaded data). One per line: Name | alternative | ...
 United States | USA | US | United States of America | America
 China | People's Republic of China | PRC
 India

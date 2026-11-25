@@ -1,4 +1,4 @@
-# Job
+# Curated extra answers (merged with the downloaded data). One per line: Name | alternative | ...
 Teacher
 Doctor | Physician
 Nurse

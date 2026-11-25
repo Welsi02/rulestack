@@ -16,8 +16,19 @@ Tip for testing: `http://localhost:8080/?date=2026-12-01` plays the daily of ano
 
 ## Rebuild the data
 
-After editing the word lists in `data-src/mini/`:
+Downloads the open data sources (takes about 10 minutes the first time), cleans them and
+writes `data/`:
 
 ```bash
-npm run build:mini
+npm run data
 ```
+
+Only re-run the cleaning step (uses the already downloaded files):
+
+```bash
+npm run data:build
+```
+
+- Extra answers: add lines to `data-src/extra/<category>.txt`
+- Wrong answers to exclude: `data-src/overrides/blocklist.txt`
+- Answers per category and letter: `data/coverage.md`
