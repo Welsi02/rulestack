@@ -2,6 +2,9 @@ import { CONFIG } from './config.js';
 import { buildUniverse, SEMANTIC } from './rules.js';
 import { initGame, openDaily, openSurvival, dayNumber, dailyState } from './rulestack-ui.js';
 import { load, save, currentStreak, loadStats, resetAll } from './storage.js';
+import { trackVisit } from './analytics.js';
+
+trackVisit();
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {

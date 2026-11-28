@@ -7,6 +7,7 @@ import { seeded } from './rng.js';
 import { load, save, remove, currentStreak, recordDailyPlayed, recordDaily, recordSurvival } from './storage.js';
 import { dailyShareText, survivalShareText, shareResult, toughestRound } from './share.js';
 import { sound, isMuted, setMuted } from './sound.js';
+import { trackEvent } from './analytics.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -106,6 +107,7 @@ export function initGame(helpers) {
     if (confirm(mode === 'daily' ? 'Give up today’s daily? It counts as played.' : 'End this run?')) endGame();
   });
   $('rs-share').addEventListener('click', async () => {
+    trackEvent(`${mode}/share`);
     const outcome = await shareResult($('rs-share-preview').textContent);
     if (outcome === 'copied') ui.toast('Copied – paste it to your friends');
     else if (outcome === 'failed') ui.toast('Could not share – copy the text below');
@@ -122,6 +124,7 @@ export function initGame(helpers) {
 function quit() {
   const running = game && !game.over && clock && !clock.stopped;
   if (running && mode === 'survival' && !confirm('Quit this run? It will not be saved.')) return;
+  if (running) trackEvent(`${mode}/left-in-round-${game.round}`);
   // A running daily keeps its clock (wall time) – you can continue from the menu.
   stop(mode === 'daily');
   game = null;
@@ -208,6 +211,7 @@ function newGame() {
 
 function startGame() {
   game = newGame();
+  trackEvent(`${mode}/start`);
   if (DEBUG) window.ruleStackGame = game; // for testing in the browser console
   $('rs-log').replaceChildren();
   showPart('play');
@@ -433,11 +437,15 @@ function endGame() {
       recordDailyPlayed(today);
       recordDaily(result);
     }
+    trackEvent(result.won ? 'daily/solved' : 'daily/failed');
+    trackEvent(`daily/rounds-solved-${result.rounds.filter(Boolean).length}`);
     return showOver(result, false, 0, true);
   }
   const result = { mode: 'survival', score: game.score, words: game.words, round: game.round, history: game.history };
   const prevBest = (CONFIG.saveStats && load('stats.survival', {}).best) || 0;
   const isBest = CONFIG.saveStats && recordSurvival(result);
+  const r = result.round;
+  trackEvent(`survival/reached-round-${r <= 5 ? '1-5' : r <= 10 ? '6-10' : r <= 15 ? '11-15' : r <= 20 ? '16-20' : '21+'}`);
   showOver(result, isBest, prevBest, true);
 }
 

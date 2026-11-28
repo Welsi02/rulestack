@@ -9,6 +9,11 @@ export const CONFIG = {
   // daily can be played again and again (handy while testing). Set to true to save them.
   saveStats: true,
 
+  // Anonymous counting with GoatCounter (see js/analytics.js). Empty code = switched off.
+  // Counts only on this host, never while testing on your own computer.
+  goatcounter: '',
+  statsHost: 'welsi02.github.io',
+
   // Categories that are switched off (ids from js/categories.js). Only affects the database page.
   disabledCategories: ['dog-breed'],
 
