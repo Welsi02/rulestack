@@ -11,7 +11,7 @@ export const CONFIG = {
 
   // Anonymous counting with GoatCounter (see js/analytics.js). Empty code = switched off.
   // Counts only on this host, never while testing on your own computer.
-  goatcounter: '',
+  goatcounter: 'rulestack',
   statsHost: 'welsi02.github.io',
 
   // Categories that are switched off (ids from js/categories.js). Only affects the database page.
